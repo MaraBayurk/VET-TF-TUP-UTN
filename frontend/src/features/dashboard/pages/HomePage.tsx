@@ -242,7 +242,7 @@ function HomePage() {
         </div>
 
         <div className="dashboard__client-grid">
-          <section className="dashboard__panel">
+          <section className="dashboard__panel dashboard__panel--client-turns">
             <div className="dashboard__panel-heading">
               <div>
                 <span className="dashboard__eyebrow">
@@ -533,6 +533,7 @@ function AppointmentsTable({
             <th>Cliente</th>
             <th>Motivo</th>
             <th>Estado</th>
+          <th>Detalle</th>
           </tr>
         </thead>
 
@@ -572,6 +573,13 @@ function AppointmentsTable({
                 >
                   {statusLabel(appointment.estado)}
                 </span>
+              </td>
+
+              <td>
+                <Link className="dashboard__pet-detail-link" to={`/mascotas/${appointment.id_mascota}`}>
+                  Ver mascota
+                  <ArrowRight size={14} />
+                </Link>
               </td>
             </tr>
           ))}

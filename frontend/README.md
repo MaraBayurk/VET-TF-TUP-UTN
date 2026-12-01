@@ -37,6 +37,7 @@ frontend/
 │   │   ├── dashboard/
 │   │   ├── landing/
 │   │   ├── pets/
+│   │   ├── specialties/
 │   │   └── users/
 │   ├── routes/
 │   ├── styles/
@@ -63,11 +64,12 @@ La carpeta `features/` agrupa las funcionalidades principales del sistema:
 | `auth/` | Inicio de sesión, registro y funcionalidades relacionadas con la autenticación. |
 | `dashboard/` | Pantalla principal del sistema. |
 | `clients/` | Listado, detalle, alta, edición y baja lógica de clientes; muestra mascotas y turnos relacionados. Disponible para Administradores y Veterinarios. |
-| `pets/` | Registro, consulta y actualización de los perfiles de las mascotas. |
+| `pets/` | Registro, consulta, actualización y ficha sanitaria de las mascotas. |
 | `users/` | Gestión de cuentas de Administrador y Veterinario. Solo Administradores acceden a este módulo. |
-| `agenda/` | Funcionalidades relacionadas con turnos y horarios. |
-| `catalogs/` | Estructura prevista para catálogos del sistema. |
-| `clinical/` | Estructura prevista para funcionalidades clínicas. |
+| `specialties/` | Gestión administrativa del catálogo de especialidades. |
+| `clinical/` | Registro y edición auditada de atenciones, historial clínico, vacunas y alertas. |
+| `agenda/` | Solicitud y gestión de turnos, agenda veterinaria, horarios semanales y excepciones por fecha. |
+| `catalogs/` | Punto de entrada para catálogos compartidos. |
 
 Cada funcionalidad se organiza de forma independiente para facilitar su mantenimiento y evolución.
 
@@ -109,9 +111,9 @@ Punto de entrada de la aplicación, responsable de iniciar el frontend y montar 
 
 La interfaz contempla tres perfiles de usuario:
 
-- **Administrador:** acceso a las herramientas de gestión del sistema, incluyendo Usuarios y Clientes.
-- **Veterinario:** acceso a las funcionalidades clínicas y a la gestión de Clientes.
-- **Cliente:** acceso a sus mascotas y a los servicios de la veterinaria.
+- **Administrador:** gestiona usuarios, clientes, mascotas, especialidades, agenda, turnos y catálogos.
+- **Veterinario:** consulta su agenda, gestiona clientes y registra atenciones clínicas, vacunas y seguimientos.
+- **Cliente:** consulta sus mascotas, libreta sanitaria y alertas; solicita y cancela sus turnos.
 
 La visualización y el acceso a las funcionalidades deben respetar los permisos definidos para cada rol, con las validaciones correspondientes en el backend.
 

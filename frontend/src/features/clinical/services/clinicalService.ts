@@ -37,7 +37,7 @@ export const getTiposAtencion = async (): Promise<TipoAtencion[]> => {
         return response.data.data ?? [];
     } catch (error) {
         throw new Error(
-            extractErrorMessage(error, "No se pudo obtener el catálogo de tipos de atención")
+            extractErrorMessage(error, "No se pudo obtener el catálogo de tipos de atención"), { cause: error }
         );
     }
 };
@@ -52,7 +52,7 @@ export const getHistorialPorMascota = async (
         return response.data.data ?? [];
     } catch (error) {
         throw new Error(
-            extractErrorMessage(error, "No se pudo cargar el historial clínico de la mascota")
+            extractErrorMessage(error, "No se pudo cargar el historial clínico de la mascota"), { cause: error }
         );
     }
 };
@@ -70,7 +70,7 @@ export const getAtencionPorId = async (
         return response.data.data;
     } catch (error) {
         throw new Error(
-            extractErrorMessage(error, "No se pudo obtener el detalle de la atención clínica")
+            extractErrorMessage(error, "No se pudo obtener el detalle de la atención clínica"), { cause: error }
         );
     }
 };
@@ -83,7 +83,7 @@ export const getAlertasClinicas = async (): Promise<AlertaClinicaItem[]> => {
         return response.data.data ?? [];
     } catch (error) {
         throw new Error(
-            extractErrorMessage(error, "No se pudieron cargar las alertas de controles y vacunas")
+            extractErrorMessage(error, "No se pudieron cargar las alertas de controles y vacunas"), { cause: error }
         );
     }
 };
@@ -102,7 +102,7 @@ export const crearAtencionClinica = async (
         return response.data.data;
     } catch (error) {
         throw new Error(
-            extractErrorMessage(error, "No se pudo registrar la atención clínica")
+            extractErrorMessage(error, "No se pudo registrar la atención clínica"), { cause: error }
         );
     }
 };
@@ -118,7 +118,7 @@ export const actualizarAtencionClinica = async (
         );
     } catch (error) {
         throw new Error(
-            extractErrorMessage(error, "No se pudo actualizar la atención clínica")
+            extractErrorMessage(error, "No se pudo actualizar la atención clínica"), { cause: error }
         );
     }
 };
@@ -130,7 +130,7 @@ export const darDeBajaAtencionClinica = async (
         await axiosInstance.delete<ApiEnvelope<unknown>>(`/atenciones/${idAtencion}`);
     } catch (error) {
         throw new Error(
-            extractErrorMessage(error, "No se pudo dar de baja la atención clínica")
+            extractErrorMessage(error, "No se pudo dar de baja la atención clínica"), { cause: error }
         );
     }
 };

@@ -6,6 +6,7 @@ import {
   Stethoscope,
   Users,
   CalendarDays,
+  Clock3,
 } from "lucide-react";
 
 import "./Navbar.scss";
@@ -13,7 +14,7 @@ import { getAuthUser } from "../../features/auth/services/authStorage";
 
 const navigationItems = [
   { label: "Inicio", path: "/inicio", icon: House },
-  { label: "Mascotas", path: "/mascotas", icon: PawPrint },
+  { label: "Mascotas y libretas", path: "/mascotas", icon: PawPrint },
   { label: "Alertas", path: "/alertas", icon: BellRing },
 ];
 
@@ -34,12 +35,25 @@ function Navbar() {
 
     ...(isAdmin
       ? [
-        {
-          label: "Gestión de turnos",
-          path: "/admin/turnos",
-          icon: CalendarDays,
-        },
-      ]
+          {
+            label: "Gestión de turnos",
+            path: "/admin/turnos",
+            icon: CalendarDays,
+          },
+          {
+            label: "Horarios de atención",
+            path: "/admin/horarios",
+            icon: Clock3,
+          },
+        ]
+      : []),
+
+    ...(isAdmin
+      ? [{ label: "Especialidades", path: "/especialidades", icon: Stethoscope }]
+      : []),
+
+    ...(isAdmin
+      ? [{ label: "Agenda semanal y excepciones", path: "/horarios", icon: Clock3 }]
       : []),
 
     ...(isStaff
@@ -48,6 +62,7 @@ function Navbar() {
 
     ...(isVet
       ? [
+        { label: "Mi agenda", path: "/agenda", icon: CalendarDays },
         {
           label: "Atención clínica",
           path: "/atenciones/nueva",
@@ -77,6 +92,8 @@ function Navbar() {
           <NavLink
             key={path}
             to={path}
+            title={label}
+            aria-label={label}
             className={({ isActive }) =>
               `sidebar__link ${isActive ? "sidebar__link--active" : ""}`
             }

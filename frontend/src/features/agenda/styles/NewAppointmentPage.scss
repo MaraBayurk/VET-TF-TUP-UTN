@@ -88,6 +88,166 @@
     gap: 20px;
   }
 
+  &__availability {
+    display: grid;
+    grid-template-columns: minmax(280px, 0.9fr) minmax(0, 1.35fr);
+    gap: 22px;
+    align-items: stretch;
+    margin-bottom: 22px;
+  }
+
+  &__calendar,
+  &__slot-panel {
+    min-width: 0;
+    padding: 20px;
+    border: 1px solid #e2ebe7;
+    border-radius: 14px;
+    background: #fff;
+  }
+
+  &__calendar-heading,
+  &__slots-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+
+    h3 {
+      margin: 0;
+      color: #29433c;
+      font-size: 1rem;
+      font-weight: 700;
+      text-transform: capitalize;
+    }
+  }
+
+  &__calendar-heading > div {
+    display: flex;
+    gap: 6px;
+
+    button {
+      display: grid;
+      width: 34px;
+      height: 34px;
+      place-items: center;
+      border: 1px solid #e2ebe7;
+      border-radius: 8px;
+      background: #fff;
+      color: #426e63;
+      cursor: pointer;
+
+      &:hover:not(:disabled) { background: #edf6f2; }
+      &:disabled { color: #b6c2bd; cursor: not-allowed; }
+    }
+  }
+
+  &__calendar-grid {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 5px;
+    margin-top: 18px;
+  }
+
+  &__weekday {
+    padding: 5px 0;
+    color: #87968f;
+    font-size: 0.74rem;
+    font-weight: 700;
+    text-align: center;
+  }
+
+  &__calendar-blank { min-height: 36px; }
+
+  &__calendar-day {
+    display: grid;
+    min-width: 0;
+    min-height: 36px;
+    place-items: center;
+    border: 1px solid transparent;
+    border-radius: 9px;
+    background: transparent;
+    color: #405b53;
+    font: inherit;
+    font-size: 0.84rem;
+    cursor: pointer;
+    transition: background 0.16s ease, color 0.16s ease;
+
+    &:hover:not(:disabled):not(.is-selected) { background: #edf6f2; }
+    &:disabled { color: #c7cfcc; cursor: not-allowed; }
+    &.is-selected { border-color: #426e63; background: #426e63; color: #fff; font-weight: 700; }
+  }
+
+  &__calendar-hint {
+    margin: 14px 0 0;
+    color: #899690;
+    font-size: 0.76rem;
+    line-height: 1.5;
+  }
+
+  &__selected-date {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    min-height: 52px;
+    padding: 10px 12px;
+    border: 1px solid #e2ebe7;
+    border-radius: 10px;
+    background: #f8fbfa;
+    color: #426e63;
+
+    div { display: grid; gap: 3px; min-width: 0; }
+    small { color: #899690; font-size: 0.72rem; }
+    strong { color: #354b44; font-size: 0.85rem; font-weight: 650; text-transform: capitalize; }
+  }
+
+  &__slots-heading {
+    margin: 20px 0 12px;
+
+    span { color: #899690; font-size: 0.76rem; }
+  }
+
+  &__slots {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 9px;
+  }
+
+  &__slot {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    min-height: 43px;
+    padding: 7px 10px;
+    border: 1px solid #cde8df;
+    border-radius: 9px;
+    background: #eaf6f1;
+    color: #347968;
+    font: inherit;
+    font-size: 0.86rem;
+    font-weight: 650;
+    cursor: pointer;
+    transition: 0.16s ease;
+
+    &:hover:not(.is-selected) { border-color: #80b7a8; background: #dff1e9; }
+    &.is-selected { border-color: #426e63; background: #426e63; color: #fff; box-shadow: 0 3px 9px rgba(66, 110, 99, 0.2); }
+  }
+
+  &__availability-message {
+    display: flex;
+    align-items: center;
+    min-height: 90px;
+    margin: 0;
+    padding: 15px;
+    border-radius: 10px;
+    background: #f8fbfa;
+    color: #71817d;
+    font-size: 0.85rem;
+    line-height: 1.5;
+
+    &--error { background: #fff5f4; color: #a65d5d; }
+  }
+
   &__field {
     display: flex;
     flex-direction: column;
@@ -216,6 +376,13 @@
       grid-template-columns: 1fr;
       gap: 0;
     }
+
+    &__availability { grid-template-columns: 1fr; gap: 14px; }
+
+    &__calendar,
+    &__slot-panel { padding: 16px; }
+
+    &__slots { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 
     &__actions {
       flex-direction: column-reverse;

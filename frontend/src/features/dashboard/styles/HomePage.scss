@@ -173,6 +173,12 @@
     box-shadow: $shadow-card;
   }
 
+  &__panel--client-turns {
+    display: flex;
+    flex-direction: column;
+    min-height: 215px;
+  }
+
   &__panel-heading {
     display: flex;
     align-items: center;
@@ -223,6 +229,7 @@
 
   &__table {
     width: 100%;
+    min-width: 820px;
     border-collapse: collapse;
     color: $color-text;
     font-size: 11px;
@@ -249,6 +256,7 @@
   }
 
   &__table-pet { display: flex; align-items: center; gap: 8px; color: $color-heading; svg { color: $color-primary; } }
+  &__pet-detail-link { display: inline-flex; align-items: center; gap: 5px; color: #416b5d; font-size: 11px; font-weight: 700; white-space: nowrap; &:hover { color: #244e40; text-decoration: underline; } }
 
   &__status {
     display: inline-flex;
@@ -287,6 +295,56 @@
     align-items: start;
   }
 
+  &__client-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 9px;
+    margin-top: auto;
+    padding-top: 16px;
+  }
+
+  &__action-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 39px;
+    padding: 0 14px;
+    border: 1px solid #d8e5e0;
+    border-radius: 9px;
+    background: #fff;
+    color: #416b5d;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1;
+    text-decoration: none;
+    transition: background .18s ease, border-color .18s ease, transform .18s ease;
+
+    &:hover { transform: translateY(-1px); border-color: #aacdc1; background: #f5faf8; }
+    &:focus-visible { outline: 2px solid $color-primary; outline-offset: 2px; }
+
+    &--primary {
+      border-color: #7350a0;
+      background: #7350a0;
+      color: #fff;
+
+      &:hover { border-color: #63418f; background: #63418f; }
+    }
+  }
+
+  &__empty > a {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    margin-top: 8px;
+    color: #7350a0;
+    font-size: 11px;
+    font-weight: 700;
+
+    &:hover { color: #56367e; text-decoration: underline; }
+  }
+
   &__appointments { display: flex; flex-direction: column; }
   &__appointment { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 11px 0; border-top: 1px solid #edf0f2; }
   &__appointment-time { display: grid; width: 60px; flex: none; gap: 3px; strong { color: $color-heading; font-size: 10px; } small { color: $color-text-light; font-size: 10px; } }
@@ -306,7 +364,7 @@
   .dashboard__staff-top { grid-template-columns: 1fr; }
   .dashboard__date-card { min-height: 75px; }
   .dashboard__client-grid { grid-template-columns: 1fr; }
-  .dashboard__table { min-width: 700px; }
+  .dashboard__table { min-width: 820px; }
 }
 @media (max-width: 520px) {
   .dashboard { gap: 12px; }
@@ -319,6 +377,8 @@
   .dashboard__stat-icon { width: 34px; height: 34px; }
   .dashboard__stat > div > span { font-size: 9px; }
   .dashboard__panel { padding: 14px; }
+  .dashboard__client-actions { gap: 7px; }
+  .dashboard__action-link { flex: 1 1 140px; padding: 0 10px; }
   .dashboard__appointment { gap: 7px; }
   .dashboard__appointment-time { width: 52px; }
 }

@@ -1,8 +1,10 @@
-# Trabajo Final — 2° Entrega 29-09-26
+# Trabajo Final — Diseño funcional y reglas de negocio
+
+Documento actualizado el 1 de diciembre de 2026.
 
 ## 1. UML
 
-![Diagrama UML](./UML.png)
+El modelo de dominio vigente está en [UML.puml](./UML.puml), que se mantiene como única fuente del diagrama.
 
 # 2. Requerimientos y Reglas de Negocio
 
@@ -19,7 +21,7 @@ Son las acciones específicas que el sistema debe permitir realizar a los usuari
 
 - **Gestión de Mascotas:** El sistema debe permitir la autogestión total, habilitando al Cliente (desde su portal web), al Administrador y al Veterinario para dar de alta nuevas mascotas, vinculándolas obligatoriamente al perfil de un Cliente existente, así como aplicar bajas lógicas para mantener la trazabilidad.
 
-- **Gestión de Turnos:** El sistema debe permitir solicitar turnos (Cliente/Administrador) y gestionar su estado a lo largo del ciclo de vida: PENDIENTE, APROBADO, CANCELADO o COMPLETADO (Administrador).
+- **Gestión de Turnos:** El sistema debe permitir solicitar turnos (Cliente/Administrador) y gestionar su estado a lo largo del ciclo de vida: PENDIENTE, APROBADO, CANCELADO o COMPLETADO, según las transiciones definidas en este documento.
 
 - **Historial Clínico:** El sistema debe permitir al Veterinario registrar la atención clínica (Consulta, Vacuna, Control o Urgencia) y permitir tanto a Veterinarios como a Clientes consultar el historial médico de las mascotas. Solo los administradoras podran dar de baja una atencion mediante baja lógica. 
 
@@ -74,7 +76,7 @@ Son las restricciones lógicas y operativas propias del dominio de la clínica v
 
 - **RN-04: Exclusividad de Especialidades:** El vínculo con una especialidad médica se persiste de forma exclusiva en la tabla Veterinario aplicando la estrategia Class Table Inheritance. Para Administradores y Clientes, esta relación es estructuralmente inexistente, evitando la proliferación de valores nulos en la base de datos.
 
-- **RN-05: Control Centralizado de Agenda:** Los Clientes tienen permisos limitados sobre los turnos: pueden solicitar turnos, que ingresan en estado PENDIENTE, y cancelar sus propios turnos. El Administrador es responsable de aprobar, reprogramar, cancelar y completar turnos manualmente. El Veterinario no puede modificar manualmente el estado de los turnos. Sin embargo, cuando registra una atención clínica asociada a un turno, el backend debe cambiar automáticamente el estado de dicho turno a COMPLETADO.
+- **RN-05: Control Centralizado de Agenda:** Los Clientes pueden solicitar turnos, que ingresan en estado PENDIENTE, y cancelar sus propios turnos. El Administrador puede aprobar o cancelar solicitudes y completar turnos APROBADOS en situaciones excepcionales. La reprogramación de turnos queda fuera del alcance de esta versión. El Veterinario no modifica manualmente los estados. Cuando registra una atención clínica asociada a un turno APROBADO, el backend lo cambia automáticamente a COMPLETADO.
 
 - **RN-06: Auditoría de Reservas:** Todo turno generado debe registrar de forma inmutable el ID del usuario que originó la transacción (id_usuario_creador), permitiendo a la clínica auditar si el turno fue solicitado directamente por el Cliente o cargado manualmente por el Administrador durante las tareas de recepción.
 
@@ -127,10 +129,10 @@ Son las restricciones lógicas y operativas propias del dominio de la clínica v
 ## 3.4 Módulo de Agenda y Turnos
 
 - **Solicitud de Turnos:** Interfaz web para que el Cliente o el Administrador soliciten un turno para una mascota específica, vinculando fecha, hora, veterinario y motivo.
-- **Gestión y Trazabilidad (Admin):** Panel de control para que el administrador visualice, apruebe o modifique los turnos. Incluye el registro interno de auditoría (id_usuario_creador y fecha_actualizacion).
+- **Gestión y Trazabilidad (Admin):** Panel de control para que el Administrador visualice las reservas y apruebe o cancele solicitudes mediante cambios de estado, con auditoría (id_usuario_creador y fecha_actualizacion). La reprogramación no está incluida en esta versión.
 - **Cancelación de Turnos:** Funcionalidad para que tanto clientes como administradores puedan cambiar el estado de un turno a "CANCELADO" sin eliminar el registro físico.
-- **Consulta de Agenda (Veterinario):** Vista de solo lectura para que el profesional médico pueda visualizar los turnos que tiene asignados en el día, incluyendo el motivo de la consulta, el horario y el paciente a atender.
-- **Configuración de Agenda Médica (Administrador):** Interfaz interna que permite al administrador definir los días laborables (dia_semana), el horario de apertura y cierre, y la duración estándar de las consultas (intervalo_minutos) para cada médico. Estos parámetros son el insumo principal que utiliza el sistema para proyectar la disponibilidad en el portal de clientes.
+- **Consulta de Agenda (Veterinario):** Vista de solo lectura para consultar los turnos asignados, con filtros de fecha y estado, e información del horario, motivo y paciente.
+- **Configuración de Agenda Médica (Administrador):** Interfaz que permite definir una disponibilidad semanal recurrente por veterinario y excepciones por fecha (franjas especiales o cierre puntual). Las franjas e intervalos se utilizan para proyectar la disponibilidad en el portal de clientes.
 
 ## 3.5 Módulo de Atención Clínica y Libreta Sanitaria
 
@@ -195,7 +197,7 @@ Aclaración: La transición de un turno al estado COMPLETADO también puede real
 | PENDIENTE            | APROBADO           | Administrador          | Confirmación de disponibilidad en la agenda de la clínica.                                                   |
 | PENDIENTE / APROBADO | CANCELADO          | Cliente, Administrador | Inasistencia, cancelación voluntaria o indisponibilidad médica.                                              |
 | APROBADO             | COMPLETADO         | Sistema (Backend)      | **Transición Automática:** Se dispara cuando se vincula exitosamente el turno a una nueva AtencionClinica.   |
-| APROBADO             | COMPLETADO         | Administrador          | **Transición Manual:** Se ejecuta desde la recepción (checkout administrativo) en situaciones excepcionales. |
+| APROBADO             | COMPLETADO         | Administrador          | **Transición Manual:** Se ejecuta desde la recepción en situaciones excepcionales.                            |
 
 ---
 
@@ -370,6 +372,8 @@ Como Administrador, quiero configurar los días, franjas horarias e intervalos d
 - El sistema debe permitir definir franjas horarias indicando el dia_semana, la hora_inicio y la hora_fin para un id_veterinario específico.
 - Se debe poder configurar la duración de cada consulta mediante el campo numérico intervalo_minutos.
 - El formulario debe permitir guardar múltiples registros para un mismo veterinario (ejemplo: cargar una franja para el lunes a la mañana y otra separada para el lunes a la tarde).
+- La configuración semanal se repite cada semana. El Administrador también puede definir una excepción para una fecha concreta, reemplazando las franjas semanales de ese día o cerrándolo.
+- Si no existe una excepción para la fecha consultada, se aplica la configuración semanal. Si la excepción está marcada como cerrada, no se ofrecen turnos; si contiene franjas, esas franjas reemplazan a las semanales solo para esa fecha.
 
 ### HU-VET-08: Gestión de Agenda Diaria
 
@@ -399,7 +403,7 @@ Como Veterinario, quiero visualizar el listado de turnos que tengo asignados, pa
 #### Criterios de aceptación:
 
 - El método buscarTurnos() invocado por el Veterinario debe filtrar automáticamente la búsqueda en la base de datos utilizando su propio id_veterinario resuelto desde su sesión.
-- El sistema no debe permitir al Veterinario modificar el estado de los turnos, reprogramarlos ni cancelarlos (acciones exclusivas del Administrador y/o Cliente).
+- El sistema no debe permitir al Veterinario modificar manualmente el estado ni cancelar turnos.
 - La vista debe ordenar los turnos cronológicamente por el atributo fecha_hora.
 - La restricción de modificación manual de estados no impide que el backend actualice automáticamente un turno a `COMPLETADO` cuando se registra una atención clínica asociada, según lo establecido en la HU-VET-08.
 

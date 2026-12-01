@@ -9,6 +9,6 @@
     "strict": true,                                      /* Activa las validaciones de seguridad de TypeScript. */
     "skipLibCheck": true                                 /* Ignora chequeos de tipos dentro de la carpeta node_modules para que compile más rápido. */
   },
-  "include": ["src/**/*", "app.ts", "server.ts"],        /* Archivos que TypeScript debe vigilar y compilar. */
+  "include": ["src/**/*", "scripts/**/*", "app.ts", "server.ts"], /* Archivos de API, inicialización y servidor. */
   "exclude": ["node_modules", "dist"]                    /* Archivos que TypeScript debe ignorar. */
 }
