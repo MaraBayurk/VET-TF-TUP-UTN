@@ -6,6 +6,7 @@ import {
   Stethoscope,
   Users,
   CalendarDays,
+  Clock3,
 } from "lucide-react";
 
 import "./Navbar.scss";
@@ -34,12 +35,17 @@ function Navbar() {
 
     ...(isAdmin
       ? [
-        {
-          label: "Gestión de turnos",
-          path: "/admin/turnos",
-          icon: CalendarDays,
-        },
-      ]
+          {
+            label: "Gestión de turnos",
+            path: "/admin/turnos",
+            icon: CalendarDays,
+          },
+          {
+            label: "Horarios de atención",
+            path: "/admin/horarios",
+            icon: Clock3,
+          },
+        ]
       : []),
 
     ...(isStaff
