@@ -216,4 +216,8 @@ La información será almacenada en **MySQL mediante Aiven Cloud**, utilizando r
 
 ## Migraciones para bases existentes
 
-Aplicar los scripts de `database/migrations/` en orden al actualizar una base que ya contiene datos. `001_atencion_clinica_historial.sql` crea la tabla de auditoría requerida por el historial de la libreta sanitaria. Es idempotente y no elimina datos. `script.sql` es solo para inicializar una base nueva, porque recrea el esquema completo.
+Aplicar los scripts de `database/migrations/` en orden al actualizar una base que ya contiene datos. `001_atencion_clinica_historial.sql` crea la tabla de auditoría requerida por el historial clínico y `002_horarios_excepciones.sql` agrega excepciones de agenda por fecha. Ambos scripts son aditivos e idempotentes. `script.sql` es solo para inicializar una base nueva, porque recrea el esquema completo.
+
+## Administrador inicial
+
+`script.sql` crea el esquema y los catálogos, pero no guarda una contraseña predefinida. Después de inicializar una base nueva, configurar `INITIAL_ADMIN_EMAIL`, `INITIAL_ADMIN_PASSWORD` (mínimo 12 caracteres) e `INITIAL_ADMIN_DOCUMENT` en `backend/.env` y ejecutar `npm run seed:admin` desde `backend/`. El seeder crea la cuenta con contraseña bcrypt para que la instalación pueda ingresar como Administrador sin publicar credenciales compartidas.

@@ -95,6 +95,14 @@ class AtencionClinica {
   activo: BOOLEAN
 }
 
+class AtencionClinicaHistorial {
+  id_historial: INT <<PK>>
+  id_atencion: INT <<FK>>
+  id_usuario_modificador: INT <<FK>>
+  fecha_modificacion: DATETIME
+  detalle_cambios: JSON
+}
+
 class HorarioAtencion {
   id_horario: INT <<PK>>
   id_veterinario: INT <<FK>>
@@ -145,6 +153,8 @@ Mascota "1" -- "0..*" AtencionClinica : recibe
 Veterinario "1" -- "0..*" AtencionClinica : registra
 TipoAtencion "1" -- "0..*" AtencionClinica : clasifica
 Usuario "0..1" -- "0..*" AtencionClinica : modifica
+AtencionClinica "1" -- "0..*" AtencionClinicaHistorial : historial de cambios
+Usuario "1" -- "0..*" AtencionClinicaHistorial : registra modificación
 Veterinario "1" -- "0..*" HorarioAtencion : dispone
 Veterinario "1" -- "0..*" HorarioAtencionExcepcion : excepciones
 HorarioAtencionExcepcion "1" -- "0..*" HorarioAtencionExcepcionFranja : define

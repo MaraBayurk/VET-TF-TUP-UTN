@@ -47,7 +47,9 @@ backend/
 │   │   │   └── turnos/
 │   │   │       ├── turnos.controller.ts
 │   │   │       ├── turnos.repository.ts
-│   │   │       └── turnos.routes.ts
+│   │   │       ├── turnos.routes.ts
+│   │   │       ├── turnos.rules.ts
+│   │   │       └── turnos.rules.test.ts
 │   │   ├── auth/
 │   │   │   ├── auth.controller.ts
 │   │   │   ├── auth.dto.ts
@@ -87,6 +89,8 @@ backend/
 │       └── validator.util.ts
 ├── app.ts
 ├── server.ts
+├── scripts/
+│   └── seed-initial-admin.ts
 ├── .env.example
 ├── package.json
 └── README.md
@@ -140,7 +144,6 @@ Gestiona las operaciones relacionadas con las reservas de atención veterinaria:
 - Listado y consulta de reservas.
 - Gestión y cancelación de turnos.
 - Validaciones de permisos, pertenencia de mascotas, fechas y superposición de reservas.
-- Consulta de veterinarios activos para la solicitud de clientes y catálogo de estados para las acciones administrativas.
 
 **Atención clínica (`clinical/`)**
 
@@ -236,6 +239,10 @@ npm install
 
 Copiar `.env.example` como `.env` en la raíz de `backend/` y completar los parámetros de conexión a MySQL y la configuración de autenticación.
 
+### Aprovisionar el Administrador inicial
+
+Después de ejecutar `database/script.sql`, completar `INITIAL_ADMIN_EMAIL`, `INITIAL_ADMIN_PASSWORD` (mínimo 12 caracteres) e `INITIAL_ADMIN_DOCUMENT` en el `.env` local. Luego, desde `backend/`, ejecutar `npm run seed:admin`. El seeder utiliza bcrypt, no deja credenciales compartidas en el repositorio y es idempotente: no altera una cuenta existente.
+
 ### Iniciar el servidor
 
 Ejecutar:
@@ -252,7 +259,7 @@ Ejecutar las pruebas unitarias disponibles para las reglas de transición de est
 npm test
 ```
 
-Este comando inicia el servidor mediante `tsx watch`, permitiendo detectar cambios en los archivos y reiniciar automáticamente la aplicación durante el desarrollo.
+Estas pruebas unitarias verifican la matriz de transiciones permitidas y bloqueadas. `npm test` no inicia el servidor ni requiere conexión a MySQL.
 
 ### Documentación de la API
 

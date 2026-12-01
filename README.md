@@ -8,7 +8,7 @@
 - **Comisión:** 10
 - **Grupo:** 216
 - **Docente titular:** Sofía Raia
-- **Fecha:** 29 de septiembre de 2026
+- **Fecha de actualización:** 1 de diciembre de 2026
 
 ### Integrantes
 
@@ -33,15 +33,20 @@ permitiendo una mejor organización de las tareas administrativas y clínicas.
 
 - [Propuesta del proyecto](./docs/propuesta_del_proyecto.md)
 - [Diseño y módulos](./docs/diseño_y_modulos.md)
-- [Diseño del UML](./docs/UML.png)
+- [Modelo UML (fuente PlantUML)](./docs/UML.puml)
 - [Diagrama del DER](./database/DER.png)
 - [Documentación Database](./database/README.md)
 - [Documentación Frontend](./frontend/README.md)
 - [Documentación Backend](./backend/README.md)
 - [Relevamiento de encuestas](./docs/relevamiento_encuestas.md)
 
+## Sistema desplegado
 
-## Funcionalidades previstas
+- **Frontend:** [https://vet-tf-tup-utn.vercel.app/](https://vet-tf-tup-utn.vercel.app/)
+- **Backend:** API desplegada en Vercel. En el proyecto Vercel del frontend, configurar `VITE_API_URL` con la URL pública de esta API y el prefijo `/api`.
+
+
+## Funcionalidades del sistema
 
 - Gestión de usuarios del equipo y roles.
 - Gestión de clientes, datos de contacto, mascotas asociadas y bajas lógicas.
@@ -70,7 +75,7 @@ El sistema incluye autenticación y gestión de roles, clientes, mascotas, espec
 
 ### Base de datos
 
-Crear la base ejecutando el script [`database/script.sql`](./database/script.sql) en MySQL. Por ejemplo, desde la raíz del repositorio:
+Crear la base ejecutando el script [`database/script.sql`](./database/script.sql) en MySQL. El script crea el esquema y sus catálogos; después se debe aprovisionar la primera cuenta Administrador mediante el seeder del backend. Por ejemplo, desde la raíz del repositorio:
 
 ```bash
 mysql -u root -p < database/script.sql
@@ -88,7 +93,13 @@ npm install
 cp .env.example .env
 ```
 
-Completar `backend/.env` con los datos de conexión a MySQL y reemplazar `JWT_SECRET` por una clave segura. Luego ejecutar:
+Completar `backend/.env` con los datos de conexión a MySQL, reemplazar `JWT_SECRET` por una clave segura y definir `INITIAL_ADMIN_EMAIL`, `INITIAL_ADMIN_PASSWORD` (al menos 12 caracteres) e `INITIAL_ADMIN_DOCUMENT`. Crear la cuenta inicial:
+
+```bash
+npm run seed:admin
+```
+
+El seeder guarda la contraseña con bcrypt y no reemplaza ni modifica una cuenta que ya exista. No hay credenciales iniciales compartidas en el repositorio. Luego iniciar la API:
 
 ```bash
 npm run dev
@@ -111,7 +122,7 @@ Crear `frontend/.env` con la URL de la API:
 VITE_API_URL=http://localhost:3000/api
 ```
 
-En el proyecto de Vercel del frontend, configurar `VITE_API_URL` con la URL pública del backend y el prefijo `/api` (si `vet-tf-tup-utn-cfm8.vercel.app` es el dominio del backend, usar `https://vet-tf-tup-utn-cfm8.vercel.app/api`) y volver a desplegar.
+El backend también está desplegado en Vercel. En el proyecto de Vercel del frontend, configurar `VITE_API_URL` con la URL pública del backend y el prefijo `/api`, y volver a desplegar.
 
 Iniciar la aplicación web:
 

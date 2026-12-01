@@ -412,6 +412,10 @@ INSERT INTO `TipoAtencion` (`nombre`) VALUES
 ('Vacuna'),
 ('Urgencia');
 
+-- La primera cuenta Administrador se aprovisiona después de ejecutar este script:
+-- configurar INITIAL_ADMIN_* en backend/.env y ejecutar `npm run seed:admin`.
+-- Se evita almacenar una contraseña por defecto o reutilizable en el SQL.
+
 SET SQL_MODE=@OLD_SQL_MODE;
 SET FOREIGN_KEY_CHECKS=@OLD_FOREIGN_KEY_CHECKS;
 SET UNIQUE_CHECKS=@OLD_UNIQUE_CHECKS;
