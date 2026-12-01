@@ -33,6 +33,7 @@ import RequireClient from "../features/agenda/auth/RequireClient";
 
 import {
   AdminAppointmentsPage,
+  AdminSchedulesPage,
   ClientAppointmentsPage,
   NewAppointmentPage,
 } from "../features/agenda";
@@ -63,7 +64,7 @@ function AppRouter() {
               />
             </Route>
 
-            {/* Administración de usuarios y turnos */}
+            {/* Administración de usuarios, turnos y horarios */}
             <Route element={<RequireAdmin />}>
               <Route path="/usuarios" element={<UsersPage />} />
               <Route
@@ -79,7 +80,6 @@ function AppRouter() {
                 element={<UserDetailPage />}
               />
 
-              {/* Gestión de turnos del administrador */}
               <Route
                 path="/admin/turnos"
                 element={<AdminAppointmentsPage />}
@@ -87,6 +87,10 @@ function AppRouter() {
               <Route path="/admin/turnos/nuevo" element={<NewAppointmentPage adminMode />} />
               <Route path="/especialidades" element={<SpecialtiesPage />} />
               <Route path="/horarios" element={<SchedulesPage />} />
+              <Route
+                path="/admin/horarios"
+                element={<AdminSchedulesPage />}
+              />
             </Route>
 
             {/* Gestión de clientes */}

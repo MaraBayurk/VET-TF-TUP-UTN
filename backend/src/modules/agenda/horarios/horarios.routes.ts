@@ -1,14 +1,16 @@
 
 import { Router } from 'express';
+
 import {
     crearHorario,
     listarHorarios,
     actualizarHorario,
-    darDeBajaHorario,
+    eliminarHorario,
     obtenerExcepcionHorario,
     guardarExcepcionHorario,
     eliminarExcepcionHorario
 } from './horarios.controller';
+
 import {
     verificarToken,
     verificarRolPorNombre
@@ -17,6 +19,9 @@ import {
 const router = Router();
 
 const soloAdministrador = verificarRolPorNombre(['Administrador']);
+
+// Todas las rutas del módulo requieren autenticación y rol Administrador.
+router.use(verificarToken, soloAdministrador);
 
 /**
  * @swagger
@@ -42,36 +47,16 @@ const soloAdministrador = verificarRolPorNombre(['Administrador']);
  *     responses:
  *       200:
  *         description: Horarios obtenidos correctamente.
- *         content:
- *           application/json:
- *             schema:
- *               $ref: '#/components/schemas/ApiEnvelope'
  *       400:
  *         description: Filtros inválidos.
- *         content:
- *           application/json:
- *             schema:
- *               $ref: '#/components/schemas/ApiEnvelope'
  *       401:
  *         description: Usuario no autenticado.
- *         content:
- *           application/json:
- *             schema:
- *               $ref: '#/components/schemas/ApiEnvelope'
  *       403:
  *         description: Rol sin permisos.
- *         content:
- *           application/json:
- *             schema:
- *               $ref: '#/components/schemas/ApiEnvelope'
  *       500:
  *         description: Error interno.
- *         content:
- *           application/json:
- *             schema:
- *               $ref: '#/components/schemas/ApiEnvelope'
  */
-router.get('/', verificarToken, soloAdministrador, listarHorarios);
+router.get('/', listarHorarios);
 
 /**
  * @swagger
@@ -101,64 +86,41 @@ router.get('/', verificarToken, soloAdministrador, listarHorarios);
  *                 example: 1
  *               hora_inicio:
  *                 type: string
- *                 example: "09:00:00"
+ *                 example: "09:00"
  *               hora_fin:
  *                 type: string
- *                 example: "12:00:00"
+ *                 example: "12:00"
  *               intervalo_minutos:
  *                 type: integer
  *                 example: 30
  *     responses:
  *       201:
  *         description: Horario registrado exitosamente.
- *         content:
- *           application/json:
- *             schema:
- *               $ref: '#/components/schemas/ApiEnvelope'
  *       400:
  *         description: Datos inválidos.
- *         content:
- *           application/json:
- *             schema:
- *               $ref: '#/components/schemas/ApiEnvelope'
  *       401:
  *         description: Usuario no autenticado.
- *         content:
- *           application/json:
- *             schema:
- *               $ref: '#/components/schemas/ApiEnvelope'
  *       403:
  *         description: Rol sin permisos.
- *         content:
- *           application/json:
- *             schema:
- *               $ref: '#/components/schemas/ApiEnvelope'
  *       404:
  *         description: Veterinario inexistente o inactivo.
- *         content:
- *           application/json:
- *             schema:
- *               $ref: '#/components/schemas/ApiEnvelope'
  *       409:
  *         description: Franja horaria superpuesta.
- *         content:
- *           application/json:
- *             schema:
- *               $ref: '#/components/schemas/ApiEnvelope'
  *       500:
  *         description: Error interno.
- *         content:
- *           application/json:
- *             schema:
- *               $ref: '#/components/schemas/ApiEnvelope'
  */
-router.post('/', verificarToken, soloAdministrador, crearHorario);
+router.post('/', crearHorario);
+
+// Excepciones por fecha: reemplazan el horario semanal solo para ese día.
+router.get('/excepciones', obtenerExcepcionHorario);
+router.put('/excepciones', guardarExcepcionHorario);
+router.delete('/excepciones', eliminarExcepcionHorario);
 
 /**
  * @swagger
  * /api/horarios/{id}:
  *   put:
- *     summary: Actualizar una franja horaria
+ *     summary: Modificar un horario de atención
  *     tags: [Agenda]
  *     security:
  *       - bearerAuth: []
@@ -174,23 +136,46 @@ router.post('/', verificarToken, soloAdministrador, crearHorario);
  *         application/json:
  *           schema:
  *             type: object
- *             required: [id_veterinario, dia_semana, hora_inicio, hora_fin, intervalo_minutos]
+ *             required:
+ *               - id_veterinario
+ *               - dia_semana
+ *               - hora_inicio
+ *               - hora_fin
+ *             properties:
+ *               id_veterinario:
+ *                 type: integer
+ *               dia_semana:
+ *                 type: integer
+ *               hora_inicio:
+ *                 type: string
+ *               hora_fin:
+ *                 type: string
+ *               intervalo_minutos:
+ *                 type: integer
  *     responses:
  *       200:
- *         description: Horario actualizado.
+ *         description: Horario actualizado correctamente.
+ *       400:
+ *         description: Datos inválidos.
+ *       401:
+ *         description: Usuario no autenticado.
+ *       403:
+ *         description: Rol sin permisos.
+ *       404:
+ *         description: Horario o veterinario inexistente.
  *       409:
- *         description: La franja se superpone con otra franja activa.
+ *         description: Franja horaria superpuesta.
+ *       500:
+ *         description: Error interno.
  */
-router.get('/excepciones', verificarToken, soloAdministrador, obtenerExcepcionHorario);
-router.put('/excepciones', verificarToken, soloAdministrador, guardarExcepcionHorario);
-router.delete('/excepciones', verificarToken, soloAdministrador, eliminarExcepcionHorario);
-router.put('/:id', verificarToken, soloAdministrador, actualizarHorario);
+router.put('/:id', actualizarHorario);
 
 /**
  * @swagger
  * /api/horarios/{id}:
  *   delete:
- *     summary: Dar de baja lógicamente una franja horaria
+ *     summary: Dar de baja un horario de atención
+ *     description: Realiza una baja lógica modificando el campo activo a 0.
  *     tags: [Agenda]
  *     security:
  *       - bearerAuth: []
@@ -202,9 +187,18 @@ router.put('/:id', verificarToken, soloAdministrador, actualizarHorario);
  *           type: integer
  *     responses:
  *       200:
- *         description: Horario dado de baja.
+ *         description: Horario dado de baja correctamente.
+ *       400:
+ *         description: ID inválido.
+ *       401:
+ *         description: Usuario no autenticado.
+ *       403:
+ *         description: Rol sin permisos.
+ *       404:
+ *         description: Horario inexistente o inactivo.
+ *       500:
+ *         description: Error interno.
  */
-router.delete('/:id', verificarToken, soloAdministrador, darDeBajaHorario);
-
+router.delete('/:id', eliminarHorario);
 
 export default router;

@@ -35,12 +35,17 @@ function Navbar() {
 
     ...(isAdmin
       ? [
-        {
-          label: "Gestión de turnos",
-          path: "/admin/turnos",
-          icon: CalendarDays,
-        },
-      ]
+          {
+            label: "Gestión de turnos",
+            path: "/admin/turnos",
+            icon: CalendarDays,
+          },
+          {
+            label: "Horarios de atención",
+            path: "/admin/horarios",
+            icon: Clock3,
+          },
+        ]
       : []),
 
     ...(isAdmin
@@ -48,7 +53,7 @@ function Navbar() {
       : []),
 
     ...(isAdmin
-      ? [{ label: "Horarios", path: "/horarios", icon: Clock3 }]
+      ? [{ label: "Agenda semanal y excepciones", path: "/horarios", icon: Clock3 }]
       : []),
 
     ...(isStaff
