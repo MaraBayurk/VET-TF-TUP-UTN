@@ -52,7 +52,7 @@ permitiendo una mejor organización de las tareas administrativas y clínicas.
 - Administración de vacunas aplicadas.
 - Consulta de la libreta sanitaria de las mascotas.
 
-Este listado resume el alcance del proyecto. En la entrega actual están implementados los módulos de autenticación, usuarios del equipo, clientes, mascotas, especialidades, agenda y turnos. El módulo de Clientes permite listar, consultar, crear, editar y dar de baja lógicamente cuentas de clientes, y presenta sus mascotas y turnos asociados. La atención clínica y la vacunación están modeladas y documentadas, pero su módulo backend aún no está desarrollado; `catalogs/` también es una estructura inicial, mientras que las consultas de catálogos se realizan desde los repositorios de cada funcionalidad.
+El sistema incluye autenticación y gestión de roles, clientes, mascotas, especialidades, horarios y turnos. Los clientes pueden consultar la libreta sanitaria y alertas de sus mascotas; el equipo veterinario registra y audita atenciones clínicas y vacunas. La administración dispone de consultas y acciones de estado de turnos, además de pantallas de usuarios y especialidades. El veterinario cuenta con agenda de turnos y carga de atenciones. Los permisos de cada operación se validan también en el backend.
 
 ## Estructura del repositorio
 

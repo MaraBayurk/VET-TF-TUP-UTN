@@ -4,7 +4,9 @@ import { useNavigate } from "react-router-dom";
 
 import {
   getAppointmentPets,
+  getAppointmentVeterinarians,
   type AppointmentPet,
+  type AppointmentVeterinarian,
 } from "../services/appointmentOptionsService";
 
 import {
@@ -14,10 +16,12 @@ import {
 
 import "../styles/NewAppointmentPage.scss";
 
-export default function NewAppointmentPage() {
+export default function NewAppointmentPage({ adminMode = false }: { adminMode?: boolean }) {
   const navigate = useNavigate();
+  const returnPath = adminMode ? "/admin/turnos" : "/turnos";
 
   const [mascotas, setMascotas] = useState<AppointmentPet[]>([]);
+  const [veterinarios, setVeterinarios] = useState<AppointmentVeterinarian[]>([]);
   const [mascotaId, setMascotaId] = useState("");
 
   const [veterinarioId, setVeterinarioId] = useState("");
@@ -29,13 +33,19 @@ export default function NewAppointmentPage() {
   const [observaciones, setObservaciones] = useState("");
 
   const [loadingMascotas, setLoadingMascotas] = useState(true);
+  const [loadingVeterinarios, setLoadingVeterinarios] = useState(true);
   const [loadingHorarios, setLoadingHorarios] = useState(false);
   const [enviando, setEnviando] = useState(false);
 
   const [errorMascotas, setErrorMascotas] = useState("");
+  const [errorVeterinarios, setErrorVeterinarios] = useState("");
   const [errorHorarios, setErrorHorarios] = useState("");
   const [mensaje, setMensaje] = useState("");
   const [solicitudExitosa, setSolicitudExitosa] = useState(false);
+  const todayLocal = (() => {
+    const now = new Date();
+    return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+  })();
 
   useEffect(() => {
     const cargarMascotas = async () => {
@@ -60,14 +70,18 @@ export default function NewAppointmentPage() {
   }, []);
 
   useEffect(() => {
-    setHorario("");
-    setHorarios([]);
-    setErrorHorarios("");
+    let active = true;
+    getAppointmentVeterinarians()
+      .then((data) => { if (active) setVeterinarios(data); })
+      .catch((error) => { if (active) setErrorVeterinarios(error instanceof Error ? error.message : "No se pudieron cargar los veterinarios."); })
+      .finally(() => { if (active) setLoadingVeterinarios(false); });
+    return () => { active = false; };
+  }, []);
 
+  useEffect(() => {
     const id = Number(veterinarioId);
 
     if (!id || !fecha) {
-      setLoadingHorarios(false);
       return;
     }
 
@@ -125,9 +139,7 @@ export default function NewAppointmentPage() {
       setEnviando(true);
       setMensaje("");
 
-      const fechaHora = new Date(
-        `${fecha}T${horario}`,
-      ).toISOString();
+      const fechaHora = `${fecha}T${horario.length === 5 ? `${horario}:00` : horario}-03:00`;
 
       const resultado = await requestAppointment({
         id_mascota: Number(mascotaId),
@@ -158,19 +170,19 @@ export default function NewAppointmentPage() {
         <button
           type="button"
           className="new-appointment__back"
-          onClick={() => navigate("/turnos")}
+          onClick={() => navigate(returnPath)}
         >
-          ← Volver a mis turnos
+          ← {adminMode ? "Volver a gestión de turnos" : "Volver a mis turnos"}
         </button>
 
         <span className="new-appointment__eyebrow">
           GESTIÓN VETERINARIA
         </span>
 
-        <h1>Solicitar un turno</h1>
+        <h1>{adminMode ? "Crear turno" : "Solicitar un turno"}</h1>
 
         <p>
-          Completá los datos para gestionar una atención para tu mascota.
+          {adminMode ? "Cargá una reserva para una mascota y su responsable." : "Completá los datos para gestionar una atención para tu mascota."}
         </p>
       </header>
 
@@ -180,7 +192,7 @@ export default function NewAppointmentPage() {
 
           <div>
             <h2>Datos de la consulta</h2>
-            <p>Seleccioná tu mascota y el profesional.</p>
+          <p>{adminMode ? "Seleccioná la mascota, el profesional y los datos de la consulta." : "Seleccioná tu mascota y el profesional."}</p>
           </div>
         </div>
 
@@ -208,7 +220,7 @@ export default function NewAppointmentPage() {
                   key={mascota.id_mascota}
                   value={mascota.id_mascota}
                 >
-                  {mascota.nombre} — {mascota.especie}
+                {mascota.nombre} — {mascota.especie}{adminMode && mascota.cliente_nombre ? ` · ${mascota.cliente_nombre} ${mascota.cliente_apellido ?? ""}` : ""}
                 </option>
               ))}
             </select>
@@ -232,19 +244,20 @@ export default function NewAppointmentPage() {
             <select
               id="veterinario"
               value={veterinarioId}
-              onChange={(event) => setVeterinarioId(event.target.value)}
-              disabled
+              onChange={(event) => { setVeterinarioId(event.target.value); setHorario(""); setHorarios([]); setErrorHorarios(""); setLoadingHorarios(false); }}
+              disabled={loadingVeterinarios || veterinarios.length === 0}
               required
             >
               <option value="">
-                Veterinarios no disponibles todavía
+                {loadingVeterinarios ? "Cargando veterinarios..." : veterinarios.length ? "Seleccioná un veterinario" : "No hay veterinarios activos"}
               </option>
+              {veterinarios.map((veterinario) => (
+                <option key={veterinario.id_veterinario} value={veterinario.id_veterinario}>
+                  {veterinario.nombre} {veterinario.apellido}{veterinario.especialidad ? ` — ${veterinario.especialidad}` : ""}
+                </option>
+              ))}
             </select>
-
-            <small>
-              La selección se habilitará al conectar el listado de
-              veterinarios.
-            </small>
+            {errorVeterinarios && <small className="new-appointment__error-text">{errorVeterinarios}</small>}
           </div>
 
           <div className="new-appointment__section-title new-appointment__section-title--second">
@@ -264,10 +277,13 @@ export default function NewAppointmentPage() {
                 id="fecha"
                 type="date"
                 value={fecha}
-                min={new Date().toISOString().split("T")[0]}
+                min={todayLocal}
                 onChange={(event) => {
                   setFecha(event.target.value);
                   setHorario("");
+                  setHorarios([]);
+                  setErrorHorarios("");
+                  setLoadingHorarios(false);
                 }}
                 required
               />
@@ -354,7 +370,7 @@ export default function NewAppointmentPage() {
               <button
                 type="button"
                 className="new-appointment__submit"
-                onClick={() => navigate("/turnos")}
+                onClick={() => navigate(returnPath)}
               >
                 Volver a mis turnos
               </button>
@@ -363,7 +379,7 @@ export default function NewAppointmentPage() {
                 <button
                   type="button"
                   className="new-appointment__cancel"
-                  onClick={() => navigate("/turnos")}
+                  onClick={() => navigate(returnPath)}
                   disabled={enviando}
                 >
                   Cancelar
@@ -373,7 +389,7 @@ export default function NewAppointmentPage() {
                   type="submit"
                   className="new-appointment__submit"
                   disabled={
-                    enviando ||
+                  enviando || loadingVeterinarios ||
                     loadingMascotas ||
                     loadingHorarios ||
                     !mascotaId ||

@@ -2,9 +2,16 @@
 @use "../../styles/variables" as *;
 
 .sidebar {
+  position: sticky;
+  top: 0;
+  align-self: flex-start;
+  flex: 0 0 250px;
   width: 250px;
   min-width: 250px;
-  min-height: 100vh;
+  height: 100vh;
+  max-height: 100vh;
+  min-height: 0;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
   background-color: $color-surface;
@@ -36,9 +43,15 @@
   }
 
   &__navigation {
+    flex: 1 1 auto;
+    min-height: 0;
     display: flex;
     flex-direction: column;
     gap: 6px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: #c9d8d3 transparent;
   }
 
   &__link {
@@ -88,6 +101,7 @@
 
 @media (max-width: 768px) {
   .sidebar {
+    flex-basis: 72px;
     width: 72px;
     min-width: 72px;
     padding: 16px 8px;

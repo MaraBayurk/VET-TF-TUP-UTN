@@ -25,6 +25,9 @@ import RequireAuth from "../components/auth/RequireAuth";
 import { AuthSessionProvider } from "../components/auth/AuthSessionProvider";
 import ClinicalAlertsPage from "../features/clinical/pages/ClinicalAlertsPage";
 import CreateEditAttentionPage from "../features/clinical/pages/CreateEditAttentionPage";
+import VeterinarianAgendaPage from "../features/agenda/pages/VeterinarianAgendaPage";
+import SpecialtiesPage from "../features/specialties/pages/SpecialtiesPage";
+import SchedulesPage from "../features/agenda/pages/SchedulesPage";
 
 import RequireClient from "../features/agenda/auth/RequireClient";
 
@@ -81,6 +84,9 @@ function AppRouter() {
                 path="/admin/turnos"
                 element={<AdminAppointmentsPage />}
               />
+              <Route path="/admin/turnos/nuevo" element={<NewAppointmentPage adminMode />} />
+              <Route path="/especialidades" element={<SpecialtiesPage />} />
+              <Route path="/horarios" element={<SchedulesPage />} />
             </Route>
 
             {/* Gestión de clientes */}
@@ -100,6 +106,7 @@ function AppRouter() {
               />
             </Route>
             <Route element={<RequireVet />}>
+              <Route path="/agenda" element={<VeterinarianAgendaPage />} />
               <Route path="/atenciones/nueva" element={<CreateEditAttentionPage />} />
               <Route path="/atenciones/:id/editar" element={<CreateEditAttentionPage />} />
             </Route>
@@ -109,20 +116,6 @@ function AppRouter() {
             <Route path="/mascotas/:id" element={<PetDetailPage />} />
             <Route path="/alertas" element={<ClinicalAlertsPage />} />
 
-            {/* Gestión de mascotas */}
-            <Route path="/mascotas" element={<PetsPage />} />
-            <Route
-              path="/mascotas/nueva"
-              element={<CreateEditPetPage />}
-            />
-            <Route
-              path="/mascotas/:id/editar"
-              element={<CreateEditPetPage />}
-            />
-            <Route
-              path="/mascotas/:id"
-              element={<PetDetailPage />}
-            />
           </Route>
         </Route>
 

@@ -279,21 +279,29 @@ export class ClinicalRepository {
 
         const placeholders = idsAtenciones.map(() => '?').join(', ');
 
-        const [rows]: any = await pool.query(
-            `SELECT
-                h.id_historial,
-                h.id_atencion,
-                h.id_usuario_modificador,
-                u.nombre AS modificador_nombre,
-                u.apellido AS modificador_apellido,
-                h.fecha_modificacion,
-                h.detalle_cambios
-             FROM AtencionClinicaHistorial h
-             INNER JOIN Usuario u ON u.id_usuario = h.id_usuario_modificador
-             WHERE h.id_atencion IN (${placeholders})
-             ORDER BY h.fecha_modificacion DESC, h.id_historial DESC`,
-            idsAtenciones
-        );
+        let rows: any[];
+        try {
+            [rows] = await pool.query(
+                `SELECT
+                    h.id_historial,
+                    h.id_atencion,
+                    h.id_usuario_modificador,
+                    u.nombre AS modificador_nombre,
+                    u.apellido AS modificador_apellido,
+                    h.fecha_modificacion,
+                    h.detalle_cambios
+                 FROM AtencionClinicaHistorial h
+                 INNER JOIN Usuario u ON u.id_usuario = h.id_usuario_modificador
+                 WHERE h.id_atencion IN (${placeholders})
+                 ORDER BY h.fecha_modificacion DESC, h.id_historial DESC`,
+                idsAtenciones
+            ) as [any[], unknown];
+        } catch (error) {
+            const code = (error as { code?: string }).code;
+            if (code !== 'ER_NO_SUCH_TABLE' && code !== 'ER_BAD_TABLE_ERROR') throw error;
+            console.warn('AtencionClinicaHistorial no existe en esta base; se devuelve la libreta sin auditoría hasta aplicar la migración.');
+            return [];
+        }
 
         return rows.map((row: any) => ({
             id_historial: Number(row.id_historial),

@@ -202,3 +202,7 @@ Registro completo de auditoría para todas las modificaciones efectuadas sobre u
 ## Persistencia
 
 La información será almacenada en **MySQL mediante Aiven Cloud**, utilizando relaciones entre las entidades mediante claves primarias y claves foráneas. Se contemplará la integridad referencial y la normalización de los datos.
+
+## Migraciones para bases existentes
+
+Aplicar los scripts de `database/migrations/` en orden al actualizar una base que ya contiene datos. `001_atencion_clinica_historial.sql` crea la tabla de auditoría requerida por el historial de la libreta sanitaria. Es idempotente y no elimina datos. `script.sql` es solo para inicializar una base nueva, porque recrea el esquema completo.

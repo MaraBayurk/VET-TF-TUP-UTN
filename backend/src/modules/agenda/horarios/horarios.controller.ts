@@ -2,10 +2,34 @@
 import { Request, Response } from 'express';
 import horariosRepository from './horarios.repository';
 
+interface DatosHorario {
+    idVeterinario: number;
+    diaSemana: number;
+    horaInicio: string;
+    horaFin: string;
+    intervaloMinutos: number;
+}
+
 const validarHora = (hora: unknown): hora is string => {
     if (typeof hora !== 'string') return false;
 
     return /^([01]\d|2[0-3]):([0-5]\d):([0-5]\d)$/.test(hora);
+};
+
+const validarDatosHorario = (body: Record<string, unknown>): { datos?: DatosHorario; error?: string } => {
+    const idVeterinario = Number(body.id_veterinario);
+    const diaSemana = Number(body.dia_semana);
+    const intervaloMinutos = Number(body.intervalo_minutos ?? 30);
+    const horaInicio = body.hora_inicio;
+    const horaFin = body.hora_fin;
+
+    if (!Number.isInteger(idVeterinario) || idVeterinario <= 0) return { error: 'Debe indicar un veterinario válido.' };
+    if (!Number.isInteger(diaSemana) || diaSemana < 1 || diaSemana > 7) return { error: 'El día de la semana debe estar entre 1 (lunes) y 7 (domingo).' };
+    if (!validarHora(horaInicio) || !validarHora(horaFin)) return { error: 'Las horas deben tener formato HH:mm:ss.' };
+    if (horaInicio >= horaFin) return { error: 'La hora de inicio debe ser anterior a la hora de finalización.' };
+    if (!Number.isInteger(intervaloMinutos) || intervaloMinutos <= 0 || intervaloMinutos > 480) return { error: 'El intervalo debe ser un número entero entre 1 y 480 minutos.' };
+
+    return { datos: { idVeterinario, diaSemana, horaInicio, horaFin, intervaloMinutos } };
 };
 
 export const listarHorarios = async (
@@ -182,5 +206,65 @@ export const crearHorario = async (
             status: 'error',
             message: 'Error interno al registrar el horario de atención.'
         });
+    }
+};
+
+export const actualizarHorario = async (req: Request, res: Response): Promise<void> => {
+    try {
+        const idHorario = Number(req.params.id);
+        if (!Number.isInteger(idHorario) || idHorario <= 0) {
+            res.status(400).json({ status: 'error', message: 'El ID del horario no es válido.' });
+            return;
+        }
+
+        const actual = await horariosRepository.obtenerHorarioActivo(idHorario);
+        if (!actual) {
+            res.status(404).json({ status: 'error', message: 'El horario no existe o ya está dado de baja.' });
+            return;
+        }
+
+        const resultado = validarDatosHorario((req.body ?? {}) as Record<string, unknown>);
+        if (!resultado.datos) {
+            res.status(400).json({ status: 'error', message: resultado.error });
+            return;
+        }
+        const datos = resultado.datos;
+
+        if (!await horariosRepository.obtenerVeterinarioActivo(datos.idVeterinario)) {
+            res.status(404).json({ status: 'error', message: 'El veterinario no existe o está inactivo.' });
+            return;
+        }
+
+        const horariosExistentes = await horariosRepository.obtenerHorariosDelDia(datos.idVeterinario, datos.diaSemana, idHorario);
+        const haySuperposicion = horariosExistentes.some((horario) => datos.horaInicio < horario.hora_fin && datos.horaFin > horario.hora_inicio);
+        if (haySuperposicion) {
+            res.status(409).json({ status: 'error', message: 'La franja horaria se superpone con otra franja activa del veterinario.' });
+            return;
+        }
+
+        await horariosRepository.actualizarHorario({ idHorario, ...datos });
+        res.status(200).json({ status: 'success', message: 'Horario actualizado exitosamente.' });
+    } catch (error) {
+        console.error('Error al actualizar horario:', error);
+        res.status(500).json({ status: 'error', message: 'Error interno al actualizar el horario de atención.' });
+    }
+};
+
+export const darDeBajaHorario = async (req: Request, res: Response): Promise<void> => {
+    try {
+        const idHorario = Number(req.params.id);
+        if (!Number.isInteger(idHorario) || idHorario <= 0) {
+            res.status(400).json({ status: 'error', message: 'El ID del horario no es válido.' });
+            return;
+        }
+        const dadoDeBaja = await horariosRepository.darDeBajaHorario(idHorario);
+        if (!dadoDeBaja) {
+            res.status(404).json({ status: 'error', message: 'El horario no existe o ya está dado de baja.' });
+            return;
+        }
+        res.status(200).json({ status: 'success', message: 'Horario dado de baja correctamente.' });
+    } catch (error) {
+        console.error('Error al dar de baja el horario:', error);
+        res.status(500).json({ status: 'error', message: 'Error interno al dar de baja el horario.' });
     }
 };

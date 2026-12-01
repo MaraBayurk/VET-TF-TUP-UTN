@@ -2,7 +2,9 @@
 import { Router } from 'express';
 import {
     crearHorario,
-    listarHorarios
+    listarHorarios,
+    actualizarHorario,
+    darDeBajaHorario
 } from './horarios.controller';
 import {
     verificarToken,
@@ -148,5 +150,54 @@ router.get('/', verificarToken, soloAdministrador, listarHorarios);
  *               $ref: '#/components/schemas/ApiEnvelope'
  */
 router.post('/', verificarToken, soloAdministrador, crearHorario);
+
+/**
+ * @swagger
+ * /api/horarios/{id}:
+ *   put:
+ *     summary: Actualizar una franja horaria
+ *     tags: [Agenda]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: integer
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required: [id_veterinario, dia_semana, hora_inicio, hora_fin, intervalo_minutos]
+ *     responses:
+ *       200:
+ *         description: Horario actualizado.
+ *       409:
+ *         description: La franja se superpone con otra franja activa.
+ */
+router.put('/:id', verificarToken, soloAdministrador, actualizarHorario);
+
+/**
+ * @swagger
+ * /api/horarios/{id}:
+ *   delete:
+ *     summary: Dar de baja lógicamente una franja horaria
+ *     tags: [Agenda]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: integer
+ *     responses:
+ *       200:
+ *         description: Horario dado de baja.
+ */
+router.delete('/:id', verificarToken, soloAdministrador, darDeBajaHorario);
 
 export default router;

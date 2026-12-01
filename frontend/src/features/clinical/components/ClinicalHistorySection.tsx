@@ -90,8 +90,6 @@ function ClinicalHistorySection({
 
     useEffect(() => {
         let active = true;
-        setLoading(true);
-        setError("");
 
         getHistorialPorMascota(idMascota)
             .then((data) => {

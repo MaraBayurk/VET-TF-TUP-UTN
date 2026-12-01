@@ -98,6 +98,18 @@ class TurnosRepository {
     return rows[0] ?? null;
   }
 
+  async listarVeterinariosActivos(): Promise<RowDataPacket[]> {
+    const [rows] = await pool.query<RowDataPacket[]>(
+      `SELECT v.id_veterinario, u.nombre, u.apellido, e.nombre AS especialidad
+       FROM Veterinario v
+       INNER JOIN Usuario u ON u.id_usuario = v.id_usuario
+       LEFT JOIN Especialidad e ON e.id_especialidad = v.id_especialidad
+       WHERE u.activo = 1
+       ORDER BY u.apellido, u.nombre`,
+    );
+    return rows;
+  }
+
   async obtenerEstadoPorNombre(nombre: string): Promise<number | null> {
     const [rows] = await pool.query<RowDataPacket[]>(
       `SELECT id_estado_turno
@@ -293,6 +305,7 @@ class TurnosRepository {
     const [rows] = await pool.query<RowDataPacket[]>(
       `SELECT
         t.id_turno,
+        t.id_estado_turno,
         t.fecha_hora,
         t.motivo,
         t.observaciones,

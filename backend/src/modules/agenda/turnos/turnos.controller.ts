@@ -1,6 +1,7 @@
 import { Response } from "express";
 import { AuthRequest } from "../../../middlewares/auth.middleware";
 import turnosRepository from "./turnos.repository";
+import { permiteTransicionEstado } from "./turnos.rules";
 
 const ZONA_HORARIA = "America/Argentina/Tucuman";
 
@@ -632,6 +633,32 @@ export const obtenerAgendaVeterinario = async (
   }
 };
 
+export const obtenerVeterinariosActivos = async (
+  _req: AuthRequest,
+  res: Response,
+): Promise<void> => {
+  try {
+    const veterinarios = await turnosRepository.listarVeterinariosActivos();
+    res.status(200).json({ status: "success", data: veterinarios });
+  } catch (error) {
+    console.error("Error al consultar veterinarios activos:", error);
+    res.status(500).json({ status: "error", message: "Error interno al consultar veterinarios." });
+  }
+};
+
+export const obtenerEstadosTurno = async (
+  _req: AuthRequest,
+  res: Response,
+): Promise<void> => {
+  try {
+    const estados = await turnosRepository.listarEstadosTurno();
+    res.status(200).json({ status: "success", data: estados });
+  } catch (error) {
+    console.error("Error al consultar estados de turno:", error);
+    res.status(500).json({ status: "error", message: "Error interno al consultar estados." });
+  }
+};
+
 // ------------------------------------------------------
 // OBTENER TODOS LOS TURNOS (ADMINISTRADOR)
 // ------------------------------------------------------
@@ -847,18 +874,7 @@ export const actualizarEstadoTurno = async (
       return;
     }
 
-    const transicionesPermitidas: Record<string, string[]> = {
-      PENDIENTE: ["APROBADO", "CANCELADO", "COMPLETADO"],
-      APROBADO: ["CANCELADO", "COMPLETADO"],
-      CANCELADO: [],
-      COMPLETADO: [],
-    };
-
-    const idsTransicion = transicionesPermitidas[estadoActual]?.map(
-      (nombre) => idsPorNombre.get(nombre),
-    );
-
-    if (!idsTransicion?.includes(idEstadoSolicitado)) {
+    if (!permiteTransicionEstado(estadoActual, nombreDestino)) {
       res.status(409).json({
         status: "error",
         message: `No se permite cambiar el estado de ${estadoActual} a ${nombreDestino}.`,

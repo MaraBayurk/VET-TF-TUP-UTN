@@ -26,6 +26,23 @@
     }
   }
 
+  &__header-actions { display: flex; align-items: center; gap: 10px; }
+
+  &__create {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 16px;
+    border: 1px solid #31584f;
+    border-radius: 10px;
+    background: #31584f;
+    color: #fff;
+    font-weight: 700;
+    cursor: pointer;
+    &:hover { background: #27483f; }
+  }
+
   &__eyebrow {
     color: #72aaa1;
     font-size: 0.72rem;
@@ -188,6 +205,34 @@
     }
   }
 
+  .appointment-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 205px;
+
+    button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 34px;
+      padding: 0 11px;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      font: inherit;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+
+      &:disabled { cursor: wait; opacity: .6; }
+    }
+
+    &__approve { background: #e8f5ec; border-color: #cbe8d3 !important; color: #31754a; }
+    &__cancel { background: #fff0ef; border-color: #f2d3d0 !important; color: #a34f4a; }
+  }
+
   &__error {
     display: flex;
     align-items: center;
@@ -212,6 +257,15 @@
       font-weight: 700;
       cursor: pointer;
     }
+  }
+
+  &__success {
+    margin: 0 24px 20px;
+    padding: 13px 15px;
+    border: 1px solid #cde8d6;
+    border-radius: 11px;
+    background: #f3fbf5;
+    color: #2f7046;
   }
 
   &__message,

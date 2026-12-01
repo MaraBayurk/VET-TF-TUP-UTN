@@ -56,7 +56,11 @@ backend/
 │   │   ├── catalogs/
 │   │   │   └── index.ts
 │   │   ├── clinical/
-│   │   │   └── index.ts
+│   │   │   ├── clinical.controller.ts
+│   │   │   ├── clinical.dto.ts
+│   │   │   ├── clinical.repository.ts
+│   │   │   ├── clinical.routes.ts
+│   │   │   └── clinical.service.ts
 │   │   ├── clientes/
 │   │   │   ├── clientes.controller.ts
 │   │   │   ├── clientes.repository.ts
@@ -119,8 +123,8 @@ La carpeta `modules/` contiene la lógica organizada según las funcionalidades 
 | `mascotas/` | Alta, consulta, actualización y baja lógica de mascotas, aplicando controles de permisos y pertenencia. |
 | `especialidades/` | Consulta, creación, actualización y baja lógica de especialidades veterinarias. |
 | `agenda/` | Gestión de turnos, disponibilidad y horarios de atención de los veterinarios. |
-| `catalogs/` | Solo contiene el archivo de estructura `index.ts`; no existe aún un módulo centralizado de catálogos. Las consultas de roles y estados están en los repositorios de sus funcionalidades, y las especialidades se gestionan en `especialidades/`. |
-| `clinical/` | Solo contiene el archivo de estructura `index.ts`; no hay endpoints ni lógica backend para atenciones clínicas o vacunación. Las tablas clínicas sí están definidas en el modelo y el script SQL. |
+| `catalogs/` | Estructura reservada; los catálogos usados por la API se consultan desde sus módulos funcionales. |
+| `clinical/` | Registro, consulta, edición auditada y baja lógica de atenciones clínicas; incluye vacunas, historial sanitario y alertas. |
 
 #### Módulo Agenda
 
@@ -131,14 +135,22 @@ El módulo `agenda/` se encuentra organizado en dos submódulos para separar sus
 Gestiona las operaciones relacionadas con las reservas de atención veterinaria:
 
 - Consulta de disponibilidad.
+- Consulta de veterinarios activos para clientes y del catálogo de estados para administradores.
 - Solicitud de turnos.
 - Listado y consulta de reservas.
 - Gestión y cancelación de turnos.
 - Validaciones de permisos, pertenencia de mascotas, fechas y superposición de reservas.
+- Consulta de veterinarios activos para la solicitud de clientes y catálogo de estados para las acciones administrativas.
+
+**Atención clínica (`clinical/`)**
+
+- Registro y consulta de atenciones asociadas a mascotas y, opcionalmente, a turnos aprobados.
+- Auditoría de modificaciones y conservación de historial.
+- Registro de vacunas aplicadas y consulta de alertas sanitarias.
 
 **Horarios (`agenda/horarios/`)**
 
-Gestiona los horarios de atención configurados para los veterinarios, que se utilizan para determinar la disponibilidad de turnos.
+Permite listar, crear, editar y dar de baja lógicamente los horarios de atención de cada veterinario. Valida que las franjas no se superpongan y que el profesional esté activo. Estos horarios se utilizan para calcular la disponibilidad de turnos.
 
 Cada submódulo cuenta con sus propios controladores, repositorios y rutas.
 
@@ -228,6 +240,14 @@ Ejecutar:
 
 ```bash
 npm run dev
+```
+
+### Pruebas automatizadas
+
+Ejecutar las pruebas unitarias disponibles para las reglas de transición de estados de turnos:
+
+```bash
+npm test
 ```
 
 Este comando inicia el servidor mediante `tsx watch`, permitiendo detectar cambios en los archivos y reiniciar automáticamente la aplicación durante el desarrollo.

@@ -95,6 +95,15 @@ export async function getAllAppointments(): Promise<Appointment[]> {
   }
 }
 
+export async function getAppointmentStates(): Promise<{ id_estado_turno: number; nombre: string }[]> {
+  try {
+    const response = await axiosInstance.get<ApiResponse<{ id_estado_turno: number; nombre: string }[]>>("/turnos/estados");
+    return unwrap(response.data);
+  } catch (error) {
+    throw handleServiceError(error, "No se pudieron consultar los estados de turno.");
+  }
+}
+
 // ==========================================
 // VETERINARIO: CONSULTAR SU AGENDA
 // ==========================================

@@ -7,7 +7,9 @@ import {
     obtenerAgendaVeterinario,
     obtenerTodosLosTurnos,
     cancelarMiTurno,
-    actualizarEstadoTurno
+    actualizarEstadoTurno,
+    obtenerVeterinariosActivos,
+    obtenerEstadosTurno
 } from './turnos.controller';
 import {
     verificarToken,
@@ -66,6 +68,32 @@ const rolesSolicitud = verificarRolPorNombre([
  *               $ref: '#/components/schemas/ApiEnvelope'
  */
 router.get('/mis-turnos', verificarToken, soloCliente, obtenerMisTurnos);
+/**
+ * @swagger
+ * /api/turnos/veterinarios:
+ *   get:
+ *     summary: Listar veterinarios activos para solicitar un turno
+ *     tags: [Agenda]
+ *     security:
+ *       - bearerAuth: []
+ *     responses:
+ *       200:
+ *         description: Veterinarios activos obtenidos correctamente.
+ */
+router.get('/veterinarios', verificarToken, rolesSolicitud, obtenerVeterinariosActivos);
+/**
+ * @swagger
+ * /api/turnos/estados:
+ *   get:
+ *     summary: Consultar estados habilitados para administración
+ *     tags: [Agenda]
+ *     security:
+ *       - bearerAuth: []
+ *     responses:
+ *       200:
+ *         description: Estados de turno obtenidos correctamente.
+ */
+router.get('/estados', verificarToken, soloAdministrador, obtenerEstadosTurno);
 
 /**
  * @swagger
