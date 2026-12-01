@@ -24,6 +24,8 @@ import {
     getAtencionPorId,
     getTiposAtencion,
 } from "../services/clinicalService";
+import { getVeterinarianAgenda } from "../../agenda/services/appointmentService";
+import type { Appointment } from "../../agenda/types/appointment.types";
 import "../styles/CreateEditAttentionPage.scss";
 
 const getTodayDateString = (): string => {
@@ -85,18 +87,18 @@ function CreateEditAttentionPage() {
     const [vacunas, setVacunas] = useState<CrearVacunaPayload[]>([
         createEmptyVaccine(),
     ]);
-
-    useEffect(() => {
-        setIdMascota(preselectedPetId);
-        if (!preselectedPetId) {
-            setPetSearch("");
-        }
-    }, [preselectedPetId]);
+    const [approvedAppointments, setApprovedAppointments] = useState<Appointment[]>([]);
 
     useEffect(() => {
         let active = true;
-        setLoading(true);
-        setError("");
+        getVeterinarianAgenda().then((appointments) => {
+            if (active) setApprovedAppointments(appointments.filter((appointment) => !isEditMode && appointment.id_mascota === Number(idMascota) && appointment.estado.trim().toUpperCase() === "APROBADO"));
+        }).catch(() => { if (active) setApprovedAppointments([]); });
+        return () => { active = false; };
+    }, [idMascota, isEditMode]);
+
+    useEffect(() => {
+        let active = true;
 
         const loadInitialData = async () => {
             try {
@@ -478,15 +480,11 @@ function CreateEditAttentionPage() {
                         </div>
 
                         <div className="attention-form-page__field">
-                            <label htmlFor="id_turno">ID de turno asociado (opcional)</label>
-                            <input
-                                id="id_turno"
-                                type="number"
-                                min={1}
-                                value={idTurno}
-                                onChange={(e) => setIdTurno(e.target.value)}
-                                placeholder="Ej. 12"
-                            />
+                            <label htmlFor="id_turno">Turno asociado (opcional)</label>
+                            <select id="id_turno" value={idTurno} onChange={(event) => setIdTurno(event.target.value)}>
+                                <option value="">Atención sin turno</option>
+                                {approvedAppointments.map((appointment) => <option key={appointment.id_turno} value={appointment.id_turno}>Turno #{appointment.id_turno} · {new Date(appointment.fecha_hora).toLocaleString("es-AR", { dateStyle: "short", timeStyle: "short" })} · {appointment.motivo || "Consulta"}</option>)}
+                            </select>
                             <small>
                                 Si indica un turno APROBADO, pasará automáticamente a COMPLETADO.
                             </small>

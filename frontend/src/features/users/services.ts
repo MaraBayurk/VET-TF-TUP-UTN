@@ -147,4 +147,3 @@ export const deactivateUser = async (id: number) => {
 };
 
 export const getUserError = messageFrom;
-

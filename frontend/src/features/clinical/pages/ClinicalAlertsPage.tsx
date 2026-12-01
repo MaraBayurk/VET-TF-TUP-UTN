@@ -62,8 +62,6 @@ function ClinicalAlertsPage() {
 
     useEffect(() => {
         let active = true;
-        setLoading(true);
-        setError("");
 
         getAlertasClinicas()
             .then((data) => {

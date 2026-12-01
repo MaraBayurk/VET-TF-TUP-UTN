@@ -36,4 +36,3 @@ export interface ScheduleApiResponse<T> {
   message?: string;
   data?: T;
 }
-

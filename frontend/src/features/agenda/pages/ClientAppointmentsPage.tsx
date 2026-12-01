@@ -143,6 +143,7 @@ function AppointmentCard({
 
 function ClientAppointmentsPage() {
   const navigate = useNavigate();
+  const [now] = useState(() => Date.now());
 
   const {
     appointments,
@@ -171,7 +172,7 @@ function ClientAppointmentsPage() {
 
       return (
         !Number.isNaN(appointmentDate.getTime()) &&
-        appointmentDate.getTime() >= Date.now() &&
+        appointmentDate.getTime() >= now &&
         isActive
       );
     })

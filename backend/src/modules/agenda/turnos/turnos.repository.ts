@@ -98,6 +98,18 @@ class TurnosRepository {
     return rows[0] ?? null;
   }
 
+  async listarVeterinariosActivos(): Promise<RowDataPacket[]> {
+    const [rows] = await pool.query<RowDataPacket[]>(
+      `SELECT v.id_veterinario, u.nombre, u.apellido, e.nombre AS especialidad
+       FROM Veterinario v
+       INNER JOIN Usuario u ON u.id_usuario = v.id_usuario
+       LEFT JOIN Especialidad e ON e.id_especialidad = v.id_especialidad
+       WHERE u.activo = 1
+       ORDER BY u.apellido, u.nombre`,
+    );
+    return rows;
+  }
+
   async obtenerEstadoPorNombre(nombre: string): Promise<number | null> {
     const [rows] = await pool.query<RowDataPacket[]>(
       `SELECT id_estado_turno
@@ -121,7 +133,30 @@ class TurnosRepository {
   async obtenerHorariosActivos(
     idVeterinario: number,
     diaSemana: number,
+    fecha?: string,
   ): Promise<HorarioTurno[]> {
+    if (fecha) {
+      const [excepciones] = await pool.query<RowDataPacket[]>(
+        `SELECT id_excepcion, cerrado
+         FROM HorarioAtencionExcepcion
+         WHERE id_veterinario = ? AND fecha = ?
+         LIMIT 1`,
+        [idVeterinario, fecha],
+      );
+      if (excepciones.length) {
+        if (Number(excepciones[0].cerrado) === 1) return [];
+        const [franjas] = await pool.query<HorarioTurno[]>(
+          `SELECT f.id_franja AS id_horario, 0 AS dia_semana,
+                  f.hora_inicio, f.hora_fin, e.intervalo_minutos
+           FROM HorarioAtencionExcepcionFranja f
+           INNER JOIN HorarioAtencionExcepcion e ON e.id_excepcion = f.id_excepcion
+           WHERE f.id_excepcion = ?
+           ORDER BY f.hora_inicio ASC`,
+          [excepciones[0].id_excepcion],
+        );
+        return franjas;
+      }
+    }
     const [rows] = await pool.query<HorarioTurno[]>(
       `SELECT
         id_horario,
@@ -293,6 +328,7 @@ class TurnosRepository {
     const [rows] = await pool.query<RowDataPacket[]>(
       `SELECT
         t.id_turno,
+        t.id_estado_turno,
         t.fecha_hora,
         t.motivo,
         t.observaciones,

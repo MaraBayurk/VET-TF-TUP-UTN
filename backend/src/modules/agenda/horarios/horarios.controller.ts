@@ -28,6 +28,12 @@ const normalizarHora = (hora: unknown): string | null => {
     return null;
 };
 
+const validarFechaIso = (fecha: unknown): fecha is string => {
+    if (typeof fecha !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(fecha)) return false;
+    const parsed = new Date(`${fecha}T00:00:00Z`);
+    return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === fecha;
+};
+
 const validarDatosHorario = (
     body: any
 ): { datos?: DatosHorarioValidos; error?: string } => {
@@ -400,3 +406,92 @@ export const eliminarHorario = async (
     }
 };
 
+export const obtenerExcepcionHorario = async (req: Request, res: Response): Promise<void> => {
+    try {
+        const idVeterinario = Number(req.query.id_veterinario);
+        const fecha = req.query.fecha;
+        if (!Number.isInteger(idVeterinario) || idVeterinario <= 0 || !validarFechaIso(fecha)) {
+            res.status(400).json({ status: 'error', message: 'Debe indicar veterinario y fecha válidos.' });
+            return;
+        }
+        const excepcion = await horariosRepository.obtenerExcepcion(idVeterinario, fecha);
+        res.status(200).json({ status: 'success', data: excepcion });
+    } catch (error) {
+        console.error('Error al consultar la excepción de horario:', error);
+        res.status(500).json({ status: 'error', message: 'Error interno al consultar la excepción de horario.' });
+    }
+};
+
+export const guardarExcepcionHorario = async (req: Request, res: Response): Promise<void> => {
+    try {
+        const idVeterinario = Number(req.body?.id_veterinario);
+        const fecha = req.body?.fecha;
+        const cerrado = req.body?.cerrado === true;
+        const intervaloMinutos = Number(req.body?.intervalo_minutos ?? 30);
+        const franjas = req.body?.franjas;
+
+        if (!Number.isInteger(idVeterinario) || idVeterinario <= 0 || !validarFechaIso(fecha)) {
+            res.status(400).json({ status: 'error', message: 'Debe indicar veterinario y fecha válidos.' });
+            return;
+        }
+        if (!Number.isInteger(intervaloMinutos) || intervaloMinutos <= 0 || intervaloMinutos > 480) {
+            res.status(400).json({ status: 'error', message: 'El intervalo debe ser un número entero entre 1 y 480 minutos.' });
+            return;
+        }
+        if (!Array.isArray(franjas) || (!cerrado && franjas.length === 0)) {
+            res.status(400).json({ status: 'error', message: 'Agregá al menos una franja o marcá el día como cerrado.' });
+            return;
+        }
+
+        const franjasNormalizadas: { horaInicio: string; horaFin: string }[] = [];
+        for (const franja of franjas) {
+            const horaInicio = normalizarHora(franja?.hora_inicio);
+            const horaFin = normalizarHora(franja?.hora_fin);
+            if (!horaInicio || !horaFin || horaInicio >= horaFin) {
+                res.status(400).json({ status: 'error', message: 'Cada franja debe tener horas válidas y de inicio anterior al fin.' });
+                return;
+            }
+            if (franjasNormalizadas.some((actual) => horaInicio < actual.horaFin && horaFin > actual.horaInicio)) {
+                res.status(409).json({ status: 'error', message: 'Las franjas del día se superponen.' });
+                return;
+            }
+            franjasNormalizadas.push({ horaInicio, horaFin });
+        }
+
+        if (!await horariosRepository.obtenerVeterinarioActivo(idVeterinario)) {
+            res.status(404).json({ status: 'error', message: 'El veterinario no existe o está inactivo.' });
+            return;
+        }
+        await horariosRepository.guardarExcepcion({
+            idVeterinario,
+            fecha,
+            cerrado,
+            intervaloMinutos,
+            franjas: cerrado ? [] : franjasNormalizadas,
+        });
+        res.status(200).json({ status: 'success', message: 'La disponibilidad puntual se guardó correctamente.' });
+    } catch (error) {
+        console.error('Error al guardar la excepción de horario:', error);
+        res.status(500).json({ status: 'error', message: 'Error interno al guardar la excepción de horario.' });
+    }
+};
+
+export const eliminarExcepcionHorario = async (req: Request, res: Response): Promise<void> => {
+    try {
+        const idVeterinario = Number(req.query.id_veterinario);
+        const fecha = req.query.fecha;
+        if (!Number.isInteger(idVeterinario) || idVeterinario <= 0 || !validarFechaIso(fecha)) {
+            res.status(400).json({ status: 'error', message: 'Debe indicar veterinario y fecha válidos.' });
+            return;
+        }
+        const eliminada = await horariosRepository.eliminarExcepcion(idVeterinario, fecha);
+        if (!eliminada) {
+            res.status(404).json({ status: 'error', message: 'No hay una excepción configurada para esa fecha.' });
+            return;
+        }
+        res.status(200).json({ status: 'success', message: 'Se restauró la configuración semanal para esa fecha.' });
+    } catch (error) {
+        console.error('Error al restaurar el horario semanal:', error);
+        res.status(500).json({ status: 'error', message: 'Error interno al restaurar el horario semanal.' });
+    }
+};

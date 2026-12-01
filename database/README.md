@@ -160,6 +160,17 @@ Configuración paramétrica de la disponibilidad temporal del plantel veterinari
 | intervalo_minutos | SMALLINT UNSIGNED | NOT NULL, DEFAULT 30 | Duración estándar de cada sesión, expresada en minutos. |
 | activo | TINYINT(1) | NOT NULL, DEFAULT 1 | Booleano para activar o desactivar el horario. |
 
+### Tablas: HorarioAtencionExcepcion y HorarioAtencionExcepcionFranja
+
+Permiten reemplazar el horario semanal de un veterinario para una fecha puntual, incluyendo cierres excepcionales.
+
+| Tabla | Campos principales | Descripción |
+|---|---|---|
+| HorarioAtencionExcepcion | id_excepcion (PK), id_veterinario (FK), fecha, cerrado, intervalo_minutos | Una configuración por veterinario y fecha. Si no existe, se aplica HorarioAtencion; si cerrado es 1, no se ofrecen turnos ese día. |
+| HorarioAtencionExcepcionFranja | id_franja (PK), id_excepcion (FK), hora_inicio, hora_fin | Franjas horarias que reemplazan las franjas semanales en esa fecha. |
+
+Aplicar `migrations/002_horarios_excepciones.sql` a las bases ya inicializadas. El script completo también incluye estas tablas para instalaciones nuevas.
+
 ### Tabla: VacunaAplicada
 
 Registro detallado de los productos biológicos administrados a un paciente. Permite asociar una o múltiples vacunas a una misma atención clínica.
@@ -202,3 +213,11 @@ Registro completo de auditoría para todas las modificaciones efectuadas sobre u
 ## Persistencia
 
 La información será almacenada en **MySQL mediante Aiven Cloud**, utilizando relaciones entre las entidades mediante claves primarias y claves foráneas. Se contemplará la integridad referencial y la normalización de los datos.
+
+## Migraciones para bases existentes
+
+Aplicar los scripts de `database/migrations/` en orden al actualizar una base que ya contiene datos. `001_atencion_clinica_historial.sql` crea la tabla de auditoría requerida por el historial clínico y `002_horarios_excepciones.sql` agrega excepciones de agenda por fecha. Ambos scripts son aditivos e idempotentes. `script.sql` es solo para inicializar una base nueva, porque recrea el esquema completo.
+
+## Administrador inicial
+
+`script.sql` crea el esquema y los catálogos, pero no guarda una contraseña predefinida. Después de inicializar una base nueva, configurar `INITIAL_ADMIN_EMAIL`, `INITIAL_ADMIN_PASSWORD` (mínimo 12 caracteres) e `INITIAL_ADMIN_DOCUMENT` en `backend/.env` y ejecutar `npm run seed:admin` desde `backend/`. El seeder crea la cuenta con contraseña bcrypt para que la instalación pueda ingresar como Administrador sin publicar credenciales compartidas.

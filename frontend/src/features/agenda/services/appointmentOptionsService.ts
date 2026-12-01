@@ -11,6 +11,16 @@ export interface AppointmentPet {
   sexo: string;
   observaciones: string | null;
   activo: boolean | number;
+  cliente_nombre?: string;
+  cliente_apellido?: string;
+  cliente_numero_documento?: string;
+}
+
+export interface AppointmentVeterinarian {
+  id_veterinario: number;
+  nombre: string;
+  apellido: string;
+  especialidad: string | null;
 }
 
 interface ApiResponse<T> {
@@ -41,7 +51,19 @@ export async function getAppointmentPets(): Promise<AppointmentPet[]> {
       throw error;
     }
 
-    throw new Error("Error al consultar las mascotas disponibles.");
+    throw new Error("Error al consultar las mascotas disponibles.", { cause: error });
+  }
+}
+
+export async function getAppointmentVeterinarians(): Promise<AppointmentVeterinarian[]> {
+  try {
+    const response = await axiosInstance.get<ApiResponse<AppointmentVeterinarian[]>>("/turnos/veterinarios");
+    if (response.data.status !== "success" || !response.data.data) {
+      throw new Error(response.data.message || "No se pudieron obtener los veterinarios.");
+    }
+    return response.data.data;
+  } catch (error) {
+    throw new Error(error instanceof Error ? error.message : "No se pudieron obtener los veterinarios.", { cause: error });
   }
 }
 

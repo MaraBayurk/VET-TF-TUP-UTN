@@ -63,7 +63,8 @@ export function useAppointments(
   }, [role]);
 
   useEffect(() => {
-    void refresh();
+    const timer = window.setTimeout(() => { void refresh(); }, 0);
+    return () => window.clearTimeout(timer);
   }, [refresh]);
 
   const cancel = async (idTurno: number): Promise<void> => {

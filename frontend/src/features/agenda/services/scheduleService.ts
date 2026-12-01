@@ -1,6 +1,9 @@
-
+import axios from "axios";
 import axiosInstance from "../../../core/api/axiosInstance";
-
+import {
+  getAppointmentVeterinarians,
+  type AppointmentVeterinarian,
+} from "./appointmentOptionsService";
 import type {
   Schedule,
   SchedulePayload,
@@ -9,165 +12,132 @@ import type {
   VeterinarianOption,
 } from "../types/schedule.types";
 
+export type { Schedule, SchedulePayload } from "../types/schedule.types";
+
+export interface ScheduleException {
+  fecha: string;
+  cerrado: boolean | number;
+  intervalo_minutos: number;
+  franjas: { hora_inicio: string; hora_fin: string }[];
+}
+
+export interface ScheduleExceptionPayload {
+  id_veterinario: number;
+  fecha: string;
+  cerrado: boolean;
+  intervalo_minutos: number;
+  franjas: { hora_inicio: string; hora_fin: string }[];
+}
+
 const unwrap = <T,>(response: ScheduleApiResponse<T>): T => {
   if (response.status !== "success" || response.data === undefined) {
-    throw new Error(
-      response.message || "La respuesta del servidor no es válida.",
-    );
+    throw new Error(response.message || "La respuesta del servidor no es válida.");
   }
-
   return response.data;
 };
 
-const getErrorMessage = (
-  error: unknown,
-  fallback: string,
-): string => {
-  if (
-    typeof error === "object" &&
-    error !== null &&
-    "response" in error
-  ) {
-    const response = (
-      error as {
-        response?: {
-          data?: {
-            message?: string;
-          };
-        };
-      }
-    ).response;
-
-    if (response?.data?.message) {
-      return response.data.message;
-    }
+const errorMessage = (error: unknown, fallback: string): string => {
+  if (axios.isAxiosError<ScheduleApiResponse<unknown>>(error)) {
+    return error.response?.data?.message || fallback;
   }
-
   return error instanceof Error ? error.message : fallback;
 };
 
-const handleServiceError = (
-  error: unknown,
-  fallback: string,
-): Error => {
-  return new Error(getErrorMessage(error, fallback), {
-    cause: error,
-  });
+const throwServiceError = (error: unknown, fallback: string): never => {
+  throw new Error(errorMessage(error, fallback), { cause: error });
 };
 
-// ==========================================
-// CONSULTAR HORARIOS
-// ==========================================
+export const getScheduleVeterinarians = (): Promise<AppointmentVeterinarian[]> =>
+  getAppointmentVeterinarians();
 
-export async function getSchedules(
-  filters: ScheduleFilters = {},
-): Promise<Schedule[]> {
+export async function getSchedules(filters: ScheduleFilters = {}): Promise<Schedule[]> {
   try {
-    const response = await axiosInstance.get<
-      ScheduleApiResponse<Schedule[]>
-    >("/horarios", {
-      params: {
-        ...(filters.id_veterinario !== undefined && {
-          id_veterinario: filters.id_veterinario,
-        }),
-        ...(filters.dia_semana !== undefined && {
-          dia_semana: filters.dia_semana,
-        }),
-      },
-    });
-
-    return unwrap(response.data);
-  } catch (error) {
-    throw handleServiceError(
-      error,
-      "No se pudieron consultar los horarios de atención.",
+    const { data } = await axiosInstance.get<ScheduleApiResponse<Schedule[]>>(
+      "/horarios",
+      { params: filters },
     );
+    return unwrap(data);
+  } catch (error) {
+    return throwServiceError(error, "No se pudieron consultar los horarios de atención.");
   }
 }
 
-// ==========================================
-// REGISTRAR HORARIO
-// ==========================================
-
-export async function createSchedule(
-  payload: SchedulePayload,
-): Promise<Schedule> {
+export async function createSchedule(payload: SchedulePayload): Promise<void> {
   try {
-    const response = await axiosInstance.post<
-      ScheduleApiResponse<Schedule>
-    >("/horarios", payload);
-
-    return unwrap(response.data);
+    await axiosInstance.post("/horarios", payload);
   } catch (error) {
-    throw handleServiceError(
-      error,
-      "No se pudo registrar el horario de atención.",
-    );
+    return throwServiceError(error, "No se pudo registrar el horario de atención.");
   }
 }
-
-// ==========================================
-// MODIFICAR HORARIO
-// ==========================================
 
 export async function updateSchedule(
   idHorario: number,
   payload: SchedulePayload,
 ): Promise<void> {
   try {
-    await axiosInstance.put(
-      `/horarios/${idHorario}`,
-      payload,
-    );
+    await axiosInstance.put(`/horarios/${idHorario}`, payload);
   } catch (error) {
-    throw handleServiceError(
-      error,
-      "No se pudo modificar el horario de atención.",
-    );
+    return throwServiceError(error, "No se pudo modificar el horario de atención.");
   }
 }
 
-// ==========================================
-// BAJA LÓGICA DEL HORARIO
-// ==========================================
-
-export async function deactivateSchedule(
-  idHorario: number,
-): Promise<void> {
+export async function deactivateSchedule(idHorario: number): Promise<void> {
   try {
     await axiosInstance.delete(`/horarios/${idHorario}`);
   } catch (error) {
-    throw handleServiceError(
-      error,
-      "No se pudo dar de baja el horario de atención.",
-    );
+    return throwServiceError(error, "No se pudo dar de baja el horario de atención.");
   }
 }
 
-// ==========================================
-// CONSULTAR VETERINARIOS
-// ==========================================
-
-export async function getVeterinarians(): Promise<
-  VeterinarianOption[]
-> {
+export async function getVeterinarians(): Promise<VeterinarianOption[]> {
   try {
-    const response = await axiosInstance.get<
-      ScheduleApiResponse<VeterinarianOption[]>
-    >("/usuarios");
-
-    const veterinarians = unwrap(response.data);
-
-    return veterinarians.filter(
-      (veterinarian) =>
-        Number.isInteger(Number(veterinarian.id_veterinario)) &&
-        Number(veterinarian.id_veterinario) > 0,
+    const { data } = await axiosInstance.get<ScheduleApiResponse<VeterinarianOption[]>>(
+      "/usuarios",
+    );
+    return unwrap(data).filter(
+      (veterinarian) => Number.isInteger(Number(veterinarian.id_veterinario))
+        && Number(veterinarian.id_veterinario) > 0,
     );
   } catch (error) {
-    throw handleServiceError(
-      error,
-      "No se pudieron consultar los veterinarios.",
-    );
+    return throwServiceError(error, "No se pudieron consultar los veterinarios.");
   }
 }
 
+export async function getScheduleException(
+  idVeterinario: number,
+  fecha: string,
+): Promise<ScheduleException | null> {
+  try {
+    const { data } = await axiosInstance.get<ScheduleApiResponse<ScheduleException | null>>(
+      "/horarios/excepciones",
+      { params: { id_veterinario: idVeterinario, fecha } },
+    );
+    if (data.status !== "success") {
+      throw new Error(data.message || "No se pudo consultar la disponibilidad puntual.");
+    }
+    return data.data ?? null;
+  } catch (error) {
+    return throwServiceError(error, "No se pudo consultar la disponibilidad puntual.");
+  }
+}
+
+export async function saveScheduleException(payload: ScheduleExceptionPayload): Promise<void> {
+  try {
+    await axiosInstance.put("/horarios/excepciones", payload);
+  } catch (error) {
+    return throwServiceError(error, "No se pudo guardar la disponibilidad puntual.");
+  }
+}
+
+export async function removeScheduleException(
+  idVeterinario: number,
+  fecha: string,
+): Promise<void> {
+  try {
+    await axiosInstance.delete("/horarios/excepciones", {
+      params: { id_veterinario: idVeterinario, fecha },
+    });
+  } catch (error) {
+    return throwServiceError(error, "No se pudo restaurar el horario semanal.");
+  }
+}

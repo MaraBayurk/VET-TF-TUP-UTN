@@ -3,6 +3,7 @@ import { Request, Response, NextFunction } from 'express';
 import jwt from 'jsonwebtoken';
 import 'dotenv/config';
 import pool from '../config/db';
+import { rolEstaAutorizado } from './auth.rules';
 
 export interface AuthRequest extends Request {
     usuario?: {
@@ -88,7 +89,7 @@ export const verificarRolPorNombre = (rolesPermitidos: string[]) => async (
             (rol: { id_rol: number }) => Number(rol.id_rol)
         );
 
-        if (!idsPermitidos.includes(Number(usuario.id_rol))) {
+        if (!rolEstaAutorizado(usuario.id_rol, idsPermitidos)) {
             res.status(403).json({
                 status: 'error',
                 message: 'No tiene permisos para realizar esta acción'

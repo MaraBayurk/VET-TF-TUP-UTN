@@ -5,7 +5,10 @@ import {
     crearHorario,
     listarHorarios,
     actualizarHorario,
-    eliminarHorario
+    eliminarHorario,
+    obtenerExcepcionHorario,
+    guardarExcepcionHorario,
+    eliminarExcepcionHorario
 } from './horarios.controller';
 
 import {
@@ -108,6 +111,11 @@ router.get('/', listarHorarios);
  */
 router.post('/', crearHorario);
 
+// Excepciones por fecha: reemplazan el horario semanal solo para ese día.
+router.get('/excepciones', obtenerExcepcionHorario);
+router.put('/excepciones', guardarExcepcionHorario);
+router.delete('/excepciones', eliminarExcepcionHorario);
+
 /**
  * @swagger
  * /api/horarios/{id}:
@@ -194,4 +202,3 @@ router.put('/:id', actualizarHorario);
 router.delete('/:id', eliminarHorario);
 
 export default router;
-

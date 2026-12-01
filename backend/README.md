@@ -36,8 +36,13 @@ backend/
 │   ├── config/
 │   │   ├── db.ts
 │   │   └── swagger.ts
+│   ├── shared/
+│   │   ├── transaction.ts
+│   │   └── transaction.test.ts
 │   ├── middlewares/
-│   │   └── auth.middleware.ts
+│   │   ├── auth.middleware.ts
+│   │   ├── auth.rules.ts
+│   │   └── auth.rules.test.ts
 │   ├── modules/
 │   │   ├── agenda/
 │   │   │   ├── horarios/
@@ -47,7 +52,9 @@ backend/
 │   │   │   └── turnos/
 │   │   │       ├── turnos.controller.ts
 │   │   │       ├── turnos.repository.ts
-│   │   │       └── turnos.routes.ts
+│   │   │       ├── turnos.routes.ts
+│   │   │       ├── turnos.rules.ts
+│   │   │       └── turnos.rules.test.ts
 │   │   ├── auth/
 │   │   │   ├── auth.controller.ts
 │   │   │   ├── auth.dto.ts
@@ -56,7 +63,13 @@ backend/
 │   │   ├── catalogs/
 │   │   │   └── index.ts
 │   │   ├── clinical/
-│   │   │   └── index.ts
+│   │   │   ├── clinical.controller.ts
+│   │   │   ├── clinical.dto.ts
+│   │   │   ├── clinical.rules.ts
+│   │   │   ├── clinical.rules.test.ts
+│   │   │   ├── clinical.repository.ts
+│   │   │   ├── clinical.routes.ts
+│   │   │   └── clinical.service.ts
 │   │   ├── clientes/
 │   │   │   ├── clientes.controller.ts
 │   │   │   ├── clientes.repository.ts
@@ -67,6 +80,8 @@ backend/
 │   │   │   ├── especialidades.repository.ts
 │   │   │   └── especialidades.routes.ts
 │   │   ├── mascotas/
+│   │   │   ├── mascotas.rules.ts
+│   │   │   ├── mascotas.rules.test.ts
 │   │   │   ├── mascotas.controller.ts
 │   │   │   ├── mascotas.dto.ts
 │   │   │   ├── mascotas.repository.ts
@@ -83,6 +98,8 @@ backend/
 │       └── validator.util.ts
 ├── app.ts
 ├── server.ts
+├── scripts/
+│   └── seed-initial-admin.ts
 ├── .env.example
 ├── package.json
 └── README.md
@@ -119,8 +136,8 @@ La carpeta `modules/` contiene la lógica organizada según las funcionalidades 
 | `mascotas/` | Alta, consulta, actualización y baja lógica de mascotas, aplicando controles de permisos y pertenencia. |
 | `especialidades/` | Consulta, creación, actualización y baja lógica de especialidades veterinarias. |
 | `agenda/` | Gestión de turnos, disponibilidad y horarios de atención de los veterinarios. |
-| `catalogs/` | Solo contiene el archivo de estructura `index.ts`; no existe aún un módulo centralizado de catálogos. Las consultas de roles y estados están en los repositorios de sus funcionalidades, y las especialidades se gestionan en `especialidades/`. |
-| `clinical/` | Solo contiene el archivo de estructura `index.ts`; no hay endpoints ni lógica backend para atenciones clínicas o vacunación. Las tablas clínicas sí están definidas en el modelo y el script SQL. |
+| `catalogs/` | Estructura reservada; los catálogos usados por la API se consultan desde sus módulos funcionales. |
+| `clinical/` | Registro, consulta, edición auditada y baja lógica de atenciones clínicas; incluye vacunas, historial sanitario y alertas. |
 
 #### Módulo Agenda
 
@@ -131,14 +148,23 @@ El módulo `agenda/` se encuentra organizado en dos submódulos para separar sus
 Gestiona las operaciones relacionadas con las reservas de atención veterinaria:
 
 - Consulta de disponibilidad.
+- Consulta de veterinarios activos para clientes y del catálogo de estados para administradores.
 - Solicitud de turnos.
 - Listado y consulta de reservas.
 - Gestión y cancelación de turnos.
 - Validaciones de permisos, pertenencia de mascotas, fechas y superposición de reservas.
 
+**Atención clínica (`clinical/`)**
+
+- Registro y consulta de atenciones asociadas a mascotas y, opcionalmente, a turnos aprobados.
+- Auditoría de modificaciones y conservación de historial.
+- Registro de vacunas aplicadas y consulta de alertas sanitarias.
+
 **Horarios (`agenda/horarios/`)**
 
-Gestiona los horarios de atención configurados para los veterinarios, que se utilizan para determinar la disponibilidad de turnos.
+Permite listar, crear, editar y dar de baja lógicamente los horarios semanales de cada veterinario, además de guardar excepciones por fecha (franjas especiales o cierre puntual). La disponibilidad usa la excepción cuando existe y, en caso contrario, aplica la agenda semanal. Valida que las franjas no se superpongan y que el profesional esté activo.
+
+La gestión de excepciones se expone en `GET /api/horarios/excepciones`, `PUT /api/horarios/excepciones` y `DELETE /api/horarios/excepciones`; todas las operaciones requieren rol Administrador.
 
 Cada submódulo cuenta con sus propios controladores, repositorios y rutas.
 
@@ -222,6 +248,10 @@ npm install
 
 Copiar `.env.example` como `.env` en la raíz de `backend/` y completar los parámetros de conexión a MySQL y la configuración de autenticación.
 
+### Aprovisionar el Administrador inicial
+
+Después de ejecutar `database/script.sql`, completar `INITIAL_ADMIN_EMAIL`, `INITIAL_ADMIN_PASSWORD` (mínimo 12 caracteres) e `INITIAL_ADMIN_DOCUMENT` en el `.env` local. Luego, desde `backend/`, ejecutar `npm run seed:admin`. El seeder utiliza bcrypt, no deja credenciales compartidas en el repositorio y es idempotente: no altera una cuenta existente.
+
 ### Iniciar el servidor
 
 Ejecutar:
@@ -230,7 +260,15 @@ Ejecutar:
 npm run dev
 ```
 
-Este comando inicia el servidor mediante `tsx watch`, permitiendo detectar cambios en los archivos y reiniciar automáticamente la aplicación durante el desarrollo.
+### Pruebas automatizadas
+
+Ejecutar las pruebas unitarias de turnos, atención clínica y pertenencia/estado de mascotas:
+
+```bash
+npm test
+```
+
+Estas pruebas unitarias verifican la matriz de transiciones, los bloques disponibles, la autorización por IDs de rol, la pertenencia de mascotas, el estado activo requerido, las condiciones para asociar un turno a una atención, las validaciones de vacunas y el commit/rollback/liberación de conexiones transaccionales.
 
 ### Documentación de la API
 

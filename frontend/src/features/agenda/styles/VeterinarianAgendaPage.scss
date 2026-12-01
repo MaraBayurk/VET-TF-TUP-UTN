@@ -1,0 +1,208 @@
+@use "../../../styles/variables" as *;
+
+.vet-agenda {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+  padding: 28px;
+  color: $color-heading;
+
+  &__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+
+    h1 {
+      margin: 7px 0 5px;
+      color: $color-heading;
+      font-size: clamp(1.65rem, 3vw, 2rem);
+      font-weight: 750;
+      line-height: 1.15;
+    }
+
+    p {
+      margin: 0;
+      color: $color-text;
+      font-size: 0.95rem;
+    }
+  }
+
+  &__eyebrow {
+    color: $color-primary;
+    font-size: 0.72rem;
+    font-weight: 750;
+    letter-spacing: 1.6px;
+  }
+
+  &__refresh {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    min-height: 42px;
+    padding: 0 17px;
+    border: 1px solid #cce4df;
+    border-radius: 11px;
+    background: $color-surface;
+    color: $color-primary-dark;
+    font: inherit;
+    font-size: 0.88rem;
+    font-weight: 650;
+    cursor: pointer;
+    transition: 0.2s ease;
+
+    &:hover:not(:disabled) {
+      border-color: $color-primary;
+      background: #eff8f5;
+      transform: translateY(-1px);
+    }
+
+    &:disabled {
+      cursor: wait;
+      opacity: 0.6;
+    }
+  }
+
+  &__filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+
+    label {
+      display: grid;
+      gap: 7px;
+      color: $color-text;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    input,
+    select {
+      width: 220px;
+      max-width: 100%;
+      height: 42px;
+      padding: 0 12px;
+      border: 1px solid $color-border;
+      border-radius: 9px;
+      outline: none;
+      background: $color-surface;
+      color: $color-heading;
+      font: inherit;
+      font-size: 0.86rem;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+
+      &:focus {
+        border-color: $color-primary;
+        box-shadow: 0 0 0 3px rgba(95, 141, 128, 0.14);
+      }
+    }
+  }
+
+  &__message {
+    margin: 0;
+    padding: 16px 18px;
+    border: 1px solid $color-border;
+    border-radius: 11px;
+    background: $color-surface;
+    color: $color-text;
+
+    &--error {
+      border-color: #f0d1d1;
+      background: #fff7f7;
+      color: #a65d5d;
+    }
+  }
+
+  &__table-wrap {
+    width: 100%;
+    overflow-x: auto;
+    border: 1px solid #e5efec;
+    border-radius: 17px;
+    background: $color-surface;
+    box-shadow: $shadow-card;
+  }
+
+  table {
+    width: 100%;
+    min-width: 720px;
+    border-collapse: collapse;
+    text-align: left;
+  }
+
+  thead {
+    background: #f6faf9;
+
+    th {
+      padding: 14px 16px;
+      color: $color-text-light;
+      font-size: 0.72rem;
+      font-weight: 750;
+      letter-spacing: 0.45px;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+  }
+
+  tbody {
+    tr {
+      border-top: 1px solid #eff3f2;
+      transition: background 0.18s ease;
+
+      &:hover { background: #f9fcfb; }
+    }
+
+    td {
+      padding: 15px 16px;
+      color: $color-text;
+      font-size: 0.86rem;
+      vertical-align: middle;
+    }
+  }
+
+  &__date {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    color: $color-heading;
+    font-weight: 600;
+    white-space: nowrap;
+
+    svg { color: $color-primary; }
+  }
+
+  &__status {
+    display: inline-flex;
+    align-items: center;
+    padding: 6px 10px;
+    border-radius: 8px;
+    background: $color-decoration;
+    color: $color-primary-dark;
+    font-size: 0.75rem;
+    font-weight: 700;
+    white-space: nowrap;
+
+    &--pending { background: #fff3df; color: #a87929; }
+    &--cancelled { background: #fdeceb; color: #ad5b57; }
+    &--completed { background: #e6eefb; color: #557ca9; }
+  }
+
+  @media (max-width: 700px) {
+    gap: 16px;
+    padding: 20px;
+
+    &__header {
+      align-items: flex-start;
+      flex-direction: column;
+    }
+
+    &__filters {
+      flex-direction: column;
+      gap: 12px;
+
+      input,
+      select { width: 100%; }
+    }
+  }
+}

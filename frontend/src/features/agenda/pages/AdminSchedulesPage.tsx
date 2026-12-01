@@ -99,8 +99,30 @@ export default function AdminSchedulesPage() {
   }, []);
 
   useEffect(() => {
-    void loadData();
-  }, [loadData]);
+    let active = true;
+
+    Promise.all([getSchedules(), getVeterinarians()])
+      .then(([scheduleData, veterinarianData]) => {
+        if (!active) return;
+        setSchedules(scheduleData);
+        setVeterinarians(veterinarianData);
+      })
+      .catch((err: unknown) => {
+        if (!active) return;
+        setError(
+          err instanceof Error
+            ? err.message
+            : "No se pudieron cargar los horarios.",
+        );
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const filteredSchedules = useMemo(() => {
     return schedules.filter((schedule) => {
@@ -763,4 +785,3 @@ export default function AdminSchedulesPage() {
     </main>
   );
 }
-

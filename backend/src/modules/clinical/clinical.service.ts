@@ -8,6 +8,8 @@ import {
     TipoAtencionDTO
 } from './clinical.dto';
 import { ClinicalRepository } from './clinical.repository';
+import { validarTurnoParaAtencion, tipoAtencionRequiereVacunas } from './clinical.rules';
+import { clienteEsPropietarioMascota } from '../mascotas/mascotas.rules';
 
 export class ClinicalServiceError extends Error {
     public readonly statusCode: number;
@@ -181,7 +183,7 @@ const normalizarTextoOpcional = (
     return limpio || null;
 };
 
-const validarListaVacunas = (vacunas: unknown): CrearVacunaAplicadaDTO[] => {
+export const validarListaVacunas = (vacunas: unknown): CrearVacunaAplicadaDTO[] => {
     if (!Array.isArray(vacunas) || vacunas.length === 0) {
         throw new ClinicalServiceError(
             400,
@@ -252,44 +254,30 @@ const validarListaVacunas = (vacunas: unknown): CrearVacunaAplicadaDTO[] => {
     });
 };
 
+export const validarVacunasSegunTipo = (
+    nombreTipo: string,
+    vacunas: unknown
+): CrearVacunaAplicadaDTO[] => {
+    if (tipoAtencionRequiereVacunas(nombreTipo)) {
+        return validarListaVacunas(vacunas);
+    }
+    if (Array.isArray(vacunas) && vacunas.length > 0) {
+        throw new ClinicalServiceError(
+            400,
+            'Solo se pueden registrar vacunas aplicadas cuando el tipo de atención es Vacuna'
+        );
+    }
+    return [];
+};
+
 const validarTurnoAsociado = async (
     idTurno: number,
     idMascota: number,
     idVeterinario: number
 ): Promise<void> => {
     const turno = await ClinicalRepository.obtenerTurnoParaAtencion(idTurno);
-
-    if (!turno) {
-        throw new ClinicalServiceError(404, 'El turno indicado no existe');
-    }
-
-    if (turno.estado_nombre.toLowerCase() !== 'aprobado') {
-        throw new ClinicalServiceError(
-            400,
-            'Solo se puede registrar una atención clínica sobre un turno en estado APROBADO'
-        );
-    }
-
-    if (Number(turno.id_mascota) !== idMascota) {
-        throw new ClinicalServiceError(
-            400,
-            'La mascota indicada no coincide con la mascota del turno'
-        );
-    }
-
-    if (Number(turno.id_veterinario) !== idVeterinario) {
-        throw new ClinicalServiceError(
-            400,
-            'El turno seleccionado pertenece a otro veterinario'
-        );
-    }
-
-    if (Number(turno.ya_tiene_atencion) === 1) {
-        throw new ClinicalServiceError(
-            400,
-            'El turno indicado ya posee una atención clínica registrada'
-        );
-    }
+    const error = validarTurnoParaAtencion(turno, idMascota, idVeterinario);
+    if (error) throw new ClinicalServiceError(error.statusCode, error.message);
 };
 
 // ==========================================
@@ -367,17 +355,7 @@ export class ClinicalService {
             idTurno = turnoNum;
         }
 
-        const esVacuna = tipoAtencion.nombre.toLowerCase() === 'vacuna';
-        let vacunasValidadas: CrearVacunaAplicadaDTO[] = [];
-
-        if (esVacuna) {
-            vacunasValidadas = validarListaVacunas(body.vacunas);
-        } else if (Array.isArray(body.vacunas) && body.vacunas.length > 0) {
-            throw new ClinicalServiceError(
-                400,
-                'Solo se pueden registrar vacunas aplicadas cuando el tipo de atención es Vacuna'
-            );
-        }
+        const vacunasValidadas = validarVacunasSegunTipo(tipoAtencion.nombre, body.vacunas);
 
         const dto: CrearAtencionClinicaDTO = {
             id_mascota: idMascota,
@@ -440,7 +418,7 @@ export class ClinicalService {
                 usuario.id_usuario
             );
 
-            if (!idCliente || atencion.id_cliente !== idCliente) {
+            if (!clienteEsPropietarioMascota(idCliente, atencion.id_cliente)) {
                 throw new ClinicalServiceError(
                     403,
                     'Acceso denegado: la atención clínica no pertenece a sus mascotas'

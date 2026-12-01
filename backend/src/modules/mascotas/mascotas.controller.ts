@@ -2,6 +2,7 @@ import { Response } from "express";
 import { AuthRequest } from "../../middlewares/auth.middleware";
 import { MascotasRepository } from "./mascotas.repository";
 import { CrearMascotaDTO, ActualizarMascotaDTO } from "./mascotas.dto";
+import { clienteEsPropietarioMascota } from "./mascotas.rules";
 
 const obtenerIdMascota = (id: string | string[]): string | null => {
   if (typeof id !== "string" || !/^\d+$/.test(id)) {
@@ -382,7 +383,7 @@ export const actualizarMascota = async (
     if (esCliente) {
       const idCliente = await obtenerIdClienteDelUsuario(usuario.id_usuario);
 
-      if (!idCliente || Number(mascotaExistente.id_cliente) !== idCliente) {
+      if (!clienteEsPropietarioMascota(idCliente, mascotaExistente.id_cliente)) {
         res.status(403).json({
           status: "error",
           message: "Acceso denegado: la mascota no le pertenece",
