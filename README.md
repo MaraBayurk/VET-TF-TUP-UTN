@@ -43,7 +43,8 @@ permitiendo una mejor organización de las tareas administrativas y clínicas.
 ## Sistema desplegado
 
 - **Frontend:** [https://vet-tf-tup-utn.vercel.app/](https://vet-tf-tup-utn.vercel.app/)
-- **Backend:** API desplegada en Vercel. En el proyecto Vercel del frontend, configurar `VITE_API_URL` con la URL pública de esta API y el prefijo `/api`.
+- **Backend:** [https://vet-tf-tup-utn-cfm8.vercel.app/](https://vet-tf-tup-utn-cfm8.vercel.app/)
+- **URL de API para el frontend:** `https://vet-tf-tup-utn-cfm8.vercel.app/api` (`VITE_API_URL`).
 
 
 ## Funcionalidades del sistema
@@ -122,7 +123,7 @@ Crear `frontend/.env` con la URL de la API:
 VITE_API_URL=http://localhost:3000/api
 ```
 
-El backend también está desplegado en Vercel. En el proyecto de Vercel del frontend, configurar `VITE_API_URL` con la URL pública del backend y el prefijo `/api`, y volver a desplegar.
+En el proyecto de Vercel del frontend, configurar `VITE_API_URL` como `https://vet-tf-tup-utn-cfm8.vercel.app/api` y volver a desplegar.
 
 Iniciar la aplicación web:
 
