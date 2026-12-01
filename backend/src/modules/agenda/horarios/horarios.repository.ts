@@ -21,7 +21,75 @@ export interface HorarioAtencion extends RowDataPacket {
     especialidad: string | null;
 }
 
+export interface HorarioExcepcion extends RowDataPacket {
+    fecha: string;
+    cerrado: number;
+    intervalo_minutos: number;
+    franjas: { hora_inicio: string; hora_fin: string }[];
+}
+
 class HorariosRepository {
+    async obtenerExcepcion(idVeterinario: number, fecha: string): Promise<HorarioExcepcion | null> {
+        const [rows] = await pool.query<RowDataPacket[]>(
+            `SELECT id_excepcion, DATE_FORMAT(fecha, '%Y-%m-%d') AS fecha, cerrado, intervalo_minutos
+             FROM HorarioAtencionExcepcion
+             WHERE id_veterinario = ? AND fecha = ? LIMIT 1`,
+            [idVeterinario, fecha]
+        );
+        if (!rows.length) return null;
+        const [franjas] = await pool.query<RowDataPacket[]>(
+            `SELECT TIME_FORMAT(hora_inicio, '%H:%i:%s') AS hora_inicio,
+                    TIME_FORMAT(hora_fin, '%H:%i:%s') AS hora_fin
+             FROM HorarioAtencionExcepcionFranja
+             WHERE id_excepcion = ? ORDER BY hora_inicio`,
+            [rows[0].id_excepcion]
+        );
+        return { ...rows[0], franjas } as HorarioExcepcion;
+    }
+
+    async guardarExcepcion(datos: {
+        idVeterinario: number; fecha: string; cerrado: boolean; intervaloMinutos: number;
+        franjas: { horaInicio: string; horaFin: string }[];
+    }): Promise<void> {
+        const connection = await pool.getConnection();
+        try {
+            await connection.beginTransaction();
+            await connection.execute(
+                `INSERT INTO HorarioAtencionExcepcion (id_veterinario, fecha, cerrado, intervalo_minutos)
+                 VALUES (?, ?, ?, ?)
+                 ON DUPLICATE KEY UPDATE cerrado = VALUES(cerrado), intervalo_minutos = VALUES(intervalo_minutos)`,
+                [datos.idVeterinario, datos.fecha, datos.cerrado ? 1 : 0, datos.intervaloMinutos]
+            );
+            const [header] = await connection.query<RowDataPacket[]>(
+                `SELECT id_excepcion FROM HorarioAtencionExcepcion WHERE id_veterinario = ? AND fecha = ?`,
+                [datos.idVeterinario, datos.fecha]
+            );
+            const idExcepcion = header[0].id_excepcion as number;
+            await connection.execute(`DELETE FROM HorarioAtencionExcepcionFranja WHERE id_excepcion = ?`, [idExcepcion]);
+            for (const franja of datos.franjas) {
+                await connection.execute(
+                    `INSERT INTO HorarioAtencionExcepcionFranja (id_excepcion, hora_inicio, hora_fin)
+                     VALUES (?, ?, ?)`,
+                    [idExcepcion, franja.horaInicio, franja.horaFin]
+                );
+            }
+            await connection.commit();
+        } catch (error) {
+            await connection.rollback();
+            throw error;
+        } finally {
+            connection.release();
+        }
+    }
+
+    async eliminarExcepcion(idVeterinario: number, fecha: string): Promise<boolean> {
+        const [result] = await pool.execute<ResultSetHeader>(
+            `DELETE FROM HorarioAtencionExcepcion WHERE id_veterinario = ? AND fecha = ?`,
+            [idVeterinario, fecha]
+        );
+        return result.affectedRows > 0;
+    }
+
     async obtenerVeterinarioActivo(idVeterinario: number): Promise<boolean> {
         const [rows] = await pool.query<RowDataPacket[]>(
             `SELECT v.id_veterinario

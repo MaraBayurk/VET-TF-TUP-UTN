@@ -287,6 +287,7 @@ export const solicitarTurno = async (
     const horarios = await turnosRepository.obtenerHorariosActivos(
       idVeterinario,
       fechaLocal.diaSemana,
+      fechaLocal.fecha,
     );
 
     if (!horarios.length) {
@@ -446,6 +447,7 @@ export const obtenerHorariosDisponibles = async (
     const horarios = await turnosRepository.obtenerHorariosActivos(
       idVeterinario,
       fecha.diaSemana,
+      fecha.fecha,
     );
 
     if (!horarios.length) {

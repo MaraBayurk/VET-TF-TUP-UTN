@@ -4,7 +4,10 @@ import {
     crearHorario,
     listarHorarios,
     actualizarHorario,
-    darDeBajaHorario
+    darDeBajaHorario,
+    obtenerExcepcionHorario,
+    guardarExcepcionHorario,
+    eliminarExcepcionHorario
 } from './horarios.controller';
 import {
     verificarToken,
@@ -178,6 +181,9 @@ router.post('/', verificarToken, soloAdministrador, crearHorario);
  *       409:
  *         description: La franja se superpone con otra franja activa.
  */
+router.get('/excepciones', verificarToken, soloAdministrador, obtenerExcepcionHorario);
+router.put('/excepciones', verificarToken, soloAdministrador, guardarExcepcionHorario);
+router.delete('/excepciones', verificarToken, soloAdministrador, eliminarExcepcionHorario);
 router.put('/:id', verificarToken, soloAdministrador, actualizarHorario);
 
 /**
@@ -199,5 +205,6 @@ router.put('/:id', verificarToken, soloAdministrador, actualizarHorario);
  *         description: Horario dado de baja.
  */
 router.delete('/:id', verificarToken, soloAdministrador, darDeBajaHorario);
+
 
 export default router;

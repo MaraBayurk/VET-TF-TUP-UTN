@@ -1,6 +1,7 @@
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { CalendarDays, ChevronLeft, ChevronRight, Clock3 } from "lucide-react";
 
 import {
   getAppointmentPets,
@@ -26,6 +27,10 @@ export default function NewAppointmentPage({ adminMode = false }: { adminMode?: 
 
   const [veterinarioId, setVeterinarioId] = useState("");
   const [fecha, setFecha] = useState("");
+  const [calendarMonth, setCalendarMonth] = useState(() => {
+    const now = new Date();
+    return new Date(now.getFullYear(), now.getMonth(), 1);
+  });
   const [horario, setHorario] = useState("");
   const [horarios, setHorarios] = useState<string[]>([]);
 
@@ -46,6 +51,25 @@ export default function NewAppointmentPage({ adminMode = false }: { adminMode?: 
     const now = new Date();
     return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
   })();
+  const calendarDays = useMemo(() => {
+    const firstWeekday = (calendarMonth.getDay() + 6) % 7;
+    const daysInMonth = new Date(calendarMonth.getFullYear(), calendarMonth.getMonth() + 1, 0).getDate();
+    return [...Array<number | null>(firstWeekday).fill(null), ...Array.from({ length: daysInMonth }, (_, index) => index + 1)];
+  }, [calendarMonth]);
+  const monthLabel = new Intl.DateTimeFormat("es-AR", { month: "long", year: "numeric" }).format(calendarMonth);
+  const selectedDateLabel = fecha
+    ? new Intl.DateTimeFormat("es-AR", { weekday: "long", day: "numeric", month: "long", year: "numeric" }).format(new Date(`${fecha}T12:00:00`))
+    : "Elegí una fecha en el calendario";
+
+  const selectDate = (day: number) => {
+    const year = calendarMonth.getFullYear();
+    const month = String(calendarMonth.getMonth() + 1).padStart(2, "0");
+    const dayText = String(day).padStart(2, "0");
+    setFecha(`${year}-${month}-${dayText}`);
+    setHorario("");
+    setHorarios([]);
+    setErrorHorarios("");
+  };
 
   useEffect(() => {
     const cargarMascotas = async () => {
@@ -90,6 +114,7 @@ export default function NewAppointmentPage({ adminMode = false }: { adminMode?: 
     const consultarHorarios = async () => {
       try {
         setLoadingHorarios(true);
+        setErrorHorarios("");
 
         const resultado = await getAvailableSlots(id, fecha);
 
@@ -269,64 +294,41 @@ export default function NewAppointmentPage({ adminMode = false }: { adminMode?: 
             </div>
           </div>
 
-          <div className="new-appointment__grid">
-            <div className="new-appointment__field">
-              <label htmlFor="fecha">Fecha</label>
+          <div className="new-appointment__availability">
+            <section className="new-appointment__calendar" aria-label="Seleccionar fecha">
+              <div className="new-appointment__calendar-heading">
+                <h3>{monthLabel}</h3>
+                <div>
+                  <button type="button" aria-label="Mes anterior" disabled={calendarMonth.getFullYear() === Number(todayLocal.slice(0, 4)) && calendarMonth.getMonth() === Number(todayLocal.slice(5, 7)) - 1} onClick={() => setCalendarMonth((current) => new Date(current.getFullYear(), current.getMonth() - 1, 1))}><ChevronLeft size={18} /></button>
+                  <button type="button" aria-label="Mes siguiente" onClick={() => setCalendarMonth((current) => new Date(current.getFullYear(), current.getMonth() + 1, 1))}><ChevronRight size={18} /></button>
+                </div>
+              </div>
+              <div className="new-appointment__calendar-grid" role="grid" aria-label={monthLabel}>
+                {["Lu", "Ma", "Mi", "Ju", "Vi", "Sá", "Do"].map((day) => <span key={day} className="new-appointment__weekday" role="columnheader">{day}</span>)}
+                {calendarDays.map((day, index) => {
+                  if (day === null) return <span className="new-appointment__calendar-blank" key={`blank-${index}`} aria-hidden="true" />;
+                  const dateKey = `${calendarMonth.getFullYear()}-${String(calendarMonth.getMonth() + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+                  const isPast = dateKey < todayLocal;
+                  const isSelected = dateKey === fecha;
+                  return <button key={dateKey} type="button" role="gridcell" aria-pressed={isSelected} aria-label={`${day} de ${monthLabel}`} disabled={isPast} className={`new-appointment__calendar-day ${isSelected ? "is-selected" : ""}`} onClick={() => selectDate(day)}>{day}</button>;
+                })}
+              </div>
+              <p className="new-appointment__calendar-hint">Seleccioná una fecha para consultar los horarios del profesional.</p>
+            </section>
 
-              <input
-                id="fecha"
-                type="date"
-                value={fecha}
-                min={todayLocal}
-                onChange={(event) => {
-                  setFecha(event.target.value);
-                  setHorario("");
-                  setHorarios([]);
-                  setErrorHorarios("");
-                  setLoadingHorarios(false);
-                }}
-                required
-              />
-            </div>
+            <section className="new-appointment__slot-panel" aria-label="Horarios disponibles">
+              <div className="new-appointment__selected-date">
+                <CalendarDays size={19} />
+                <div><small>Fecha seleccionada</small><strong>{selectedDateLabel}</strong></div>
+              </div>
+              <div className="new-appointment__slots-heading"><h3>Horarios disponibles</h3>{fecha && <span>{horarios.length} {horarios.length === 1 ? "opción" : "opciones"}</span>}</div>
 
-            <div className="new-appointment__field">
-              <label htmlFor="horario">Horario disponible</label>
-
-              <select
-                id="horario"
-                value={horario}
-                onChange={(event) => setHorario(event.target.value)}
-                disabled={
-                  !veterinarioId ||
-                  !fecha ||
-                  loadingHorarios ||
-                  horarios.length === 0
-                }
-                required
-              >
-                <option value="">
-                  {loadingHorarios
-                    ? "Consultando horarios..."
-                    : !veterinarioId
-                      ? "Esperando veterinario"
-                      : !fecha
-                        ? "Seleccioná una fecha"
-                        : "Seleccioná un horario"}
-                </option>
-
-                {horarios.map((hora) => (
-                  <option key={hora} value={hora}>
-                    {hora}
-                  </option>
-                ))}
-              </select>
-
-              {errorHorarios && (
-                <small className="new-appointment__error-text">
-                  {errorHorarios}
-                </small>
+              {!veterinarioId ? <p className="new-appointment__availability-message">Elegí un veterinario para consultar su agenda.</p> : !fecha ? <p className="new-appointment__availability-message">Seleccioná una fecha en el calendario.</p> : loadingHorarios ? <p className="new-appointment__availability-message" role="status">Consultando disponibilidad…</p> : errorHorarios ? <p className="new-appointment__availability-message new-appointment__availability-message--error" role="alert">{errorHorarios}</p> : horarios.length === 0 ? <p className="new-appointment__availability-message">No hay horarios disponibles para esta fecha. Probá con otro día.</p> : (
+                <div className="new-appointment__slots" role="group" aria-label="Elegir horario">
+                  {horarios.map((hora) => <button key={hora} type="button" aria-pressed={horario === hora} className={`new-appointment__slot ${horario === hora ? "is-selected" : ""}`} onClick={() => setHorario(hora)}><Clock3 size={15} />{hora}</button>)}
+                </div>
               )}
-            </div>
+            </section>
           </div>
 
           <div className="new-appointment__field">

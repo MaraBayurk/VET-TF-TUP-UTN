@@ -150,7 +150,9 @@ Gestiona las operaciones relacionadas con las reservas de atención veterinaria:
 
 **Horarios (`agenda/horarios/`)**
 
-Permite listar, crear, editar y dar de baja lógicamente los horarios de atención de cada veterinario. Valida que las franjas no se superpongan y que el profesional esté activo. Estos horarios se utilizan para calcular la disponibilidad de turnos.
+Permite listar, crear, editar y dar de baja lógicamente los horarios semanales de cada veterinario, además de guardar excepciones por fecha (franjas especiales o cierre puntual). La disponibilidad usa la excepción cuando existe y, en caso contrario, aplica la agenda semanal. Valida que las franjas no se superpongan y que el profesional esté activo.
+
+La gestión de excepciones se expone en `GET /api/horarios/excepciones`, `PUT /api/horarios/excepciones` y `DELETE /api/horarios/excepciones`; todas las operaciones requieren rol Administrador.
 
 Cada submódulo cuenta con sus propios controladores, repositorios y rutas.
 

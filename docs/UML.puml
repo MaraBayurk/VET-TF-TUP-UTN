@@ -105,6 +105,21 @@ class HorarioAtencion {
   activo: BOOLEAN
 }
 
+class HorarioAtencionExcepcion {
+  id_excepcion: INT <<PK>>
+  id_veterinario: INT <<FK>>
+  fecha: DATE
+  cerrado: BOOLEAN
+  intervalo_minutos: SMALLINT
+}
+
+class HorarioAtencionExcepcionFranja {
+  id_franja: INT <<PK>>
+  id_excepcion: INT <<FK>>
+  hora_inicio: TIME
+  hora_fin: TIME
+}
+
 class VacunaAplicada {
   id_vacuna_aplicada: INT <<PK>>
   id_atencion: INT <<FK>>
@@ -131,5 +146,7 @@ Veterinario "1" -- "0..*" AtencionClinica : registra
 TipoAtencion "1" -- "0..*" AtencionClinica : clasifica
 Usuario "0..1" -- "0..*" AtencionClinica : modifica
 Veterinario "1" -- "0..*" HorarioAtencion : dispone
+Veterinario "1" -- "0..*" HorarioAtencionExcepcion : excepciones
+HorarioAtencionExcepcion "1" -- "0..*" HorarioAtencionExcepcionFranja : define
 AtencionClinica "1" -- "0..*" VacunaAplicada : incluye
 @enduml

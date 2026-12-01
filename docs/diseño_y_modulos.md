@@ -370,6 +370,8 @@ Como Administrador, quiero configurar los días, franjas horarias e intervalos d
 - El sistema debe permitir definir franjas horarias indicando el dia_semana, la hora_inicio y la hora_fin para un id_veterinario específico.
 - Se debe poder configurar la duración de cada consulta mediante el campo numérico intervalo_minutos.
 - El formulario debe permitir guardar múltiples registros para un mismo veterinario (ejemplo: cargar una franja para el lunes a la mañana y otra separada para el lunes a la tarde).
+- La configuración semanal se repite cada semana. El Administrador también puede definir una excepción para una fecha concreta, reemplazando las franjas semanales de ese día o cerrándolo.
+- Si no existe una excepción para la fecha consultada, se aplica la configuración semanal. Si la excepción está marcada como cerrada, no se ofrecen turnos; si contiene franjas, esas franjas reemplazan a las semanales solo para esa fecha.
 
 ### HU-VET-08: Gestión de Agenda Diaria
 

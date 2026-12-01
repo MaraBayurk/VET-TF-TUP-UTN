@@ -59,6 +59,13 @@
   &__weekly-heading { margin: 16px 0 13px; }
   &__weekly-heading h2 { margin: 0 0 4px; color: #1b405f; font-size: 16px; }
   &__weekly-heading p { margin: 0; color: #7b909a; font-size: 11px; line-height: 1.5; }
+  &__scope-tabs { display: flex; gap: 7px; margin: 17px 0 13px; padding: 4px; border-radius: 9px; background: #f1f5f4; }
+  &__scope-tabs button { min-height: 34px; padding: 0 12px; border: 1px solid transparent; border-radius: 7px; background: transparent; color: #6f8581; font-size: 11px; font-weight: 700; }
+  &__scope-tabs button.is-active { border-color: #dcebe6; background: #fff; color: #347c70; box-shadow: 0 1px 3px #244a3512; }
+  &__exception-date { display: grid; grid-template-columns: minmax(170px, .8fr) 1.2fr; align-items: end; gap: 12px; padding: 12px; border: 1px solid #deebe7; border-radius: 9px; background: #f8fbfa; }
+  &__exception-date label { display: grid; gap: 6px; color: #506d7b; font-size: 11px; font-weight: 700; }
+  &__exception-date input { min-height: 35px; padding: 0 9px; border: 1px solid #dfe9ed; border-radius: 7px; background: white; color: #355875; font-size: 12px; }
+  &__exception-date p { margin: 0; color: #718891; font-size: 10px; line-height: 1.5; }
   &__interval { display: grid; grid-template-columns: minmax(130px, .7fr) 1.3fr; align-items: center; gap: 10px; margin-bottom: 12px; color: #506d7b; font-size: 11px; font-weight: 700; }
   &__interval select { width: 100%; min-height: 36px; padding: 0 10px; border: 1px solid #dfe9ed; border-radius: 7px; background: white; color: #355875; font-size: 12px; }
   &__interval select:disabled { background: #f7f9fa; color: #758a95; }
@@ -119,5 +126,6 @@
     &__add-range { grid-column: 1; justify-self: start; margin-left: 80px; }
     &__interval { grid-template-columns: 1fr; gap: 6px; }
     &__range input { width: 108px; }
+    &__exception-date { grid-template-columns: 1fr; }
   }
 }
