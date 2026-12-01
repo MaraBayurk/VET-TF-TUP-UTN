@@ -7,7 +7,7 @@
     "dev": "tsx watch server.ts",
     "build": "tsc -p tsconfig.json",
     "start": "node dist/server.js",
-    "test": "tsx --test src/modules/agenda/turnos/turnos.rules.test.ts",
+    "test": "tsx --test src/shared/transaction.test.ts src/middlewares/auth.rules.test.ts src/modules/agenda/turnos/turnos.rules.test.ts src/modules/clinical/clinical.rules.test.ts src/modules/mascotas/mascotas.rules.test.ts",
     "seed:admin": "tsx scripts/seed-initial-admin.ts"
   },
   "keywords": [],

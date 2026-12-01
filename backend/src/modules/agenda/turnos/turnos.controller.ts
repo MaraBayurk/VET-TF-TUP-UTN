@@ -1,7 +1,12 @@
 import { Response } from "express";
 import { AuthRequest } from "../../../middlewares/auth.middleware";
 import turnosRepository from "./turnos.repository";
-import { permiteTransicionEstado } from "./turnos.rules";
+import { clienteEsPropietarioMascota, mascotaYClienteEstanActivos } from "../../mascotas/mascotas.rules";
+import {
+  calcularHorariosDisponibles,
+  esBloqueValido,
+  permiteTransicionEstado,
+} from "./turnos.rules";
 
 const ZONA_HORARIA = "America/Argentina/Tucuman";
 
@@ -223,18 +228,12 @@ export const solicitarTurno = async (
       return;
     }
 
-    if (Number(mascota.mascota_activa) !== 1) {
+    if (!mascotaYClienteEstanActivos(mascota.mascota_activa, mascota.cliente_activo)) {
       res.status(400).json({
         status: "error",
-        message: "No se pueden solicitar turnos para mascotas inactivas.",
-      });
-      return;
-    }
-
-    if (Number(mascota.cliente_activo) !== 1) {
-      res.status(400).json({
-        status: "error",
-        message: "No se pueden solicitar turnos para clientes inactivos.",
+        message: Number(mascota.mascota_activa) !== 1
+          ? "No se pueden solicitar turnos para mascotas inactivas."
+          : "No se pueden solicitar turnos para clientes inactivos.",
       });
       return;
     }
@@ -254,7 +253,7 @@ export const solicitarTurno = async (
         return;
       }
 
-      if (idClienteUsuario !== Number(mascota.id_cliente)) {
+      if (!clienteEsPropietarioMascota(idClienteUsuario, mascota.id_cliente)) {
         res.status(403).json({
           status: "error",
           message: "No puede solicitar turnos para mascotas de otro cliente.",
@@ -298,24 +297,10 @@ export const solicitarTurno = async (
       return;
     }
 
-    const minutosSolicitud = convertirHoraAMinutos(fechaLocal.hora);
-
     // Comprobar que el horario solicitado corresponda a un bloque válido.
-    const horarioValido = horarios.find((horario) => {
-      const inicio = convertirHoraAMinutos(horario.hora_inicio);
-      const fin = convertirHoraAMinutos(horario.hora_fin);
-      const intervalo = Number(horario.intervalo_minutos);
-
-      if (intervalo <= 0) return false;
-
-      const diferencia = minutosSolicitud - inicio;
-
-      return (
-        diferencia >= 0 &&
-        diferencia % intervalo === 0 &&
-        minutosSolicitud + intervalo <= fin
-      );
-    });
+    const horarioValido = horarios.find((horario) =>
+      esBloqueValido(fechaLocal.hora, [horario]),
+    );
 
     if (!horarioValido) {
       res.status(400).json({
@@ -471,50 +456,12 @@ export const obtenerHorariosDisponibles = async (
       idsEstados,
     );
 
-    const ocupados = turnosOcupados.map((turno) => {
-      const inicio = convertirHoraAMinutos(turno.hora_inicio);
-
-      return {
-        inicio,
-        fin: inicio + Number(turno.intervalo_minutos),
-      };
-    });
-
     const esHoy = ahora.fecha === fecha.fecha;
-    const horariosDisponibles: string[] = [];
-
-    for (const horario of horarios) {
-      const inicio = convertirHoraAMinutos(horario.hora_inicio);
-      const fin = convertirHoraAMinutos(horario.hora_fin);
-      const intervalo = Number(horario.intervalo_minutos);
-
-      if (intervalo <= 0) continue;
-
-      for (
-        let minuto = inicio;
-        minuto + intervalo <= fin;
-        minuto += intervalo
-      ) {
-        const hora = Math.floor(minuto / 60);
-        const minutos = minuto % 60;
-
-        const horaFormateada =
-          `${String(hora).padStart(2, "0")}:` +
-          `${String(minutos).padStart(2, "0")}:00`;
-
-        if (esHoy && minuto <= convertirHoraAMinutos(ahora.hora)) {
-          continue;
-        }
-
-        const estaOcupado = ocupados.some(
-          (turno) => minuto < turno.fin && minuto + intervalo > turno.inicio,
-        );
-
-        if (!estaOcupado) {
-          horariosDisponibles.push(horaFormateada);
-        }
-      }
-    }
+    const horariosDisponibles = calcularHorariosDisponibles(
+      horarios,
+      turnosOcupados,
+      { esHoy, horaActual: ahora.hora },
+    );
 
     res.status(200).json({
       status: "success",

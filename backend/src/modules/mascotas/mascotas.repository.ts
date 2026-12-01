@@ -4,6 +4,7 @@ import {
     CrearMascotaDTO,
     ActualizarMascotaDTO
 } from './mascotas.dto';
+import { ejecutarEnTransaccion, rollbackWith } from '../../shared/transaction';
 
 export class MascotasRepository {
 
@@ -197,10 +198,8 @@ export class MascotasRepository {
     ): Promise<boolean> {
         const connection = await pool.getConnection();
 
-        try {
-            await connection.beginTransaction();
-
-            const [resultMascota]: any = await connection.query(
+        return ejecutarEnTransaccion(connection, async (tx) => {
+            const [resultMascota]: any = await tx.query(
                 `UPDATE Mascota
                  SET activo = 0
                  WHERE id_mascota = ?
@@ -209,12 +208,11 @@ export class MascotasRepository {
             );
 
             if (resultMascota.affectedRows === 0) {
-                await connection.rollback();
-                return false;
+                return rollbackWith(false);
             }
 
             // Se consultan los estados desde el catálogo.
-            await connection.query(
+            await tx.query(
                 `UPDATE Turno t
                  INNER JOIN EstadoTurno et
                     ON et.id_estado_turno = t.id_estado_turno
@@ -231,14 +229,7 @@ export class MascotasRepository {
                 [idMascota]
             );
 
-            await connection.commit();
             return true;
-
-        } catch (error) {
-            await connection.rollback();
-            throw error;
-        } finally {
-            connection.release();
-        }
+        });
     }
 }

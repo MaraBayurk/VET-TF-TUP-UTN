@@ -1,4 +1,5 @@
 import pool from '../../config/db';
+import { ejecutarEnTransaccion } from '../../shared/transaction';
 import {
     ActualizarAtencionClinicaDTO,
     AlertaClinicaDTO,
@@ -152,10 +153,8 @@ export class ClinicalRepository {
     ): Promise<number> {
         const connection = await pool.getConnection();
 
-        try {
-            await connection.beginTransaction();
-
-            const [resultAtencion]: any = await connection.query(
+        return ejecutarEnTransaccion(connection, async (tx) => {
+            const [resultAtencion]: any = await tx.query(
                 `INSERT INTO AtencionClinica (
                     id_turno,
                     id_mascota,
@@ -182,7 +181,7 @@ export class ClinicalRepository {
 
             if (datos.vacunas && datos.vacunas.length > 0) {
                 for (const vacuna of datos.vacunas) {
-                    await connection.query(
+                    await tx.query(
                         `INSERT INTO VacunaAplicada (
                             nombre_vacuna,
                             dosis,
@@ -206,7 +205,7 @@ export class ClinicalRepository {
             }
 
             if (datos.id_turno) {
-                const [estados]: any = await connection.query(
+                const [estados]: any = await tx.query(
                     `SELECT id_estado_turno
                      FROM EstadoTurno
                      WHERE LOWER(nombre) = 'completado'
@@ -219,7 +218,7 @@ export class ClinicalRepository {
 
                 const idEstadoCompletado = Number(estados[0].id_estado_turno);
 
-                await connection.query(
+                await tx.query(
                     `UPDATE Turno
                      SET id_estado_turno = ?,
                          fecha_actualizacion = NOW()
@@ -228,14 +227,8 @@ export class ClinicalRepository {
                 );
             }
 
-            await connection.commit();
             return idAtencionCreada;
-        } catch (error) {
-            await connection.rollback();
-            throw error;
-        } finally {
-            connection.release();
-        }
+        });
     }
 
     // ==========================================

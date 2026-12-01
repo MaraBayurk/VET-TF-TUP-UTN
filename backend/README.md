@@ -36,8 +36,13 @@ backend/
 │   ├── config/
 │   │   ├── db.ts
 │   │   └── swagger.ts
+│   ├── shared/
+│   │   ├── transaction.ts
+│   │   └── transaction.test.ts
 │   ├── middlewares/
-│   │   └── auth.middleware.ts
+│   │   ├── auth.middleware.ts
+│   │   ├── auth.rules.ts
+│   │   └── auth.rules.test.ts
 │   ├── modules/
 │   │   ├── agenda/
 │   │   │   ├── horarios/
@@ -60,6 +65,8 @@ backend/
 │   │   ├── clinical/
 │   │   │   ├── clinical.controller.ts
 │   │   │   ├── clinical.dto.ts
+│   │   │   ├── clinical.rules.ts
+│   │   │   ├── clinical.rules.test.ts
 │   │   │   ├── clinical.repository.ts
 │   │   │   ├── clinical.routes.ts
 │   │   │   └── clinical.service.ts
@@ -73,6 +80,8 @@ backend/
 │   │   │   ├── especialidades.repository.ts
 │   │   │   └── especialidades.routes.ts
 │   │   ├── mascotas/
+│   │   │   ├── mascotas.rules.ts
+│   │   │   ├── mascotas.rules.test.ts
 │   │   │   ├── mascotas.controller.ts
 │   │   │   ├── mascotas.dto.ts
 │   │   │   ├── mascotas.repository.ts
@@ -253,13 +262,13 @@ npm run dev
 
 ### Pruebas automatizadas
 
-Ejecutar las pruebas unitarias disponibles para las reglas de transición de estados de turnos:
+Ejecutar las pruebas unitarias de turnos, atención clínica y pertenencia/estado de mascotas:
 
 ```bash
 npm test
 ```
 
-Estas pruebas unitarias verifican la matriz de transiciones permitidas y bloqueadas. `npm test` no inicia el servidor ni requiere conexión a MySQL.
+Estas pruebas unitarias verifican la matriz de transiciones, los bloques disponibles, la autorización por IDs de rol, la pertenencia de mascotas, el estado activo requerido, las condiciones para asociar un turno a una atención, las validaciones de vacunas y el commit/rollback/liberación de conexiones transaccionales.
 
 ### Documentación de la API
 
