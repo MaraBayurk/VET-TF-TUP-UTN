@@ -31,7 +31,6 @@ frontend/
 │   ├── features/
 │   │   ├── agenda/
 │   │   ├── auth/
-│   │   ├── catalogs/
 │   │   ├── clients/
 │   │   ├── clinical/
 │   │   ├── dashboard/
