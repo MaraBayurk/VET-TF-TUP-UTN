@@ -60,8 +60,6 @@ backend/
 │   │   │   ├── auth.dto.ts
 │   │   │   ├── auth.repository.ts
 │   │   │   └── auth.routes.ts
-│   │   ├── catalogs/
-│   │   │   └── index.ts
 │   │   ├── clinical/
 │   │   │   ├── clinical.controller.ts
 │   │   │   ├── clinical.dto.ts
