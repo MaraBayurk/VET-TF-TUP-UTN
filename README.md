@@ -40,6 +40,7 @@ permitiendo una mejor organización de las tareas administrativas y clínicas.
 - [Documentación Backend](./backend/README.md)
 - [Relevamiento de encuestas](./docs/relevamiento_encuestas.md)
 - [PDF con Informe Final](./docs/TFI-VET.pdf)
+- [Video Demostración](https://youtu.be/T8sv4j-6O2s)
 
 ## Sistema desplegado
 
